@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mô phỏng Chu trình Euler (5 đỉnh 6 cạnh)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #F7F5EF; color: #111318; }
+    .box { max-width: 440px; margin: 0 auto; background: #fff; border: 1px solid #DFDAD0; border-radius: 8px; padding: 16px; }
+    button { background: #9F2B20; color: #FFF9F2; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h3>Chu trình Euler: Đồ thị cánh bướm (bậc 2, 2, 4, 2, 2)</h3>
+    <p id="status">Hãy chọn cạnh kề tiếp theo để hoàn thành 6/6 cạnh.</p>
+    <button onclick="document.getElementById('status').textContent='Chu trình mẫu: A -> B -> C -> D -> E -> C -> A (6/6 cạnh hợp lệ)'">Xem chu trình mẫu</button>
+  </div>
+</body>
+</html>

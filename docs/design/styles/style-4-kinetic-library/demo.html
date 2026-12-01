@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FastDocs — Kinetic Library (Thư viện Động)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --store-bg: #F3F5F7;
+      --store-surface: #FFFFFF;
+      --store-surface-alt: #E8EEF2;
+      --store-border: #D5DEE5;
+      --store-ink: #0B1917;
+      --store-muted: #475A57;
+      --store-primary: #0F766E;
+      --store-primary-hover: #0D5E58;
+      --store-primary-ink: #FFFFFF;
+      --store-accent: #2563EB;
+      --store-danger: #BE123C;
+      --store-warn: #B45309;
+      --store-ok: #047857;
+      --badge-ok-bg: #DCFCE7;
+      --badge-ok-ink: #14532D;
+      --badge-warn-bg: #FEF3C7;
+      --badge-warn-ink: #78350F;
+      --badge-info-bg: #DBEAFE;
+      --badge-info-ink: #1E3A8A;
+      --badge-danger-bg: #FFE4E6;
+      --badge-danger-ink: #881337;
+      --card-shadow: 0 1px 3px rgba(11, 25, 23, 0.05), 0 4px 14px rgba(11, 25, 23, 0.03);
+      --font-display: 'EB Garamond', Georgia, serif;
+      --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      --font-math: 'STIX Two Text', 'EB Garamond', serif;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --rail-w: 248px;
+      --admin-rail-w: 224px;
+    }
+
+    [data-theme="dark"] {
+      --store-bg: #080D0C;
+      --store-surface: #101917;
+      --store-surface-alt: #162421;
+      --store-border: #223632;
+      --store-ink: #ECF5F3;
+      --store-muted: #96ABA7;
+      --store-primary: #14B8A6;
+      --store-primary-hover: #2DD4BF;
+      --store-primary-ink: #042F2E;
+      --store-accent: #60A5FA;
+      --store-danger: #FB7185;
+      --store-warn: #FBBF24;
+      --store-ok: #34D399;
+      --badge-ok-bg: #064E3B;
+      --badge-ok-ink: #A7F3D0;
+      --badge-warn-bg: #78350F;
+      --badge-warn-ink: #FDE68A;
+      --badge-info-bg: #1E3A8A;
+      --badge-info-ink: #BFDBFE;
+      --badge-danger-bg: #881337;
+      --badge-danger-ink: #FECDD3;
+      --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--store-bg);
+      color: var(--store-ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--store-primary); outline-offset: 2px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .math-inline { font-family: var(--font-math); font-style: italic; }
+
+    /* Route Group visibility */
+    body[data-route-group="checkout"] .store-rail,
+    body[data-route-group="checkout"] .mobile-topbar,
+    body[data-route-group="checkout"] .store-footer,
+    body[data-route-group="checkout"] .admin-rail { display: none !important; }
+    body[data-route-group="checkout"] .app-main { margin-left: 0 !important; padding: 24px 16px 80px !important; }
+
+    body[data-route-group="reader"] .store-rail,
+    body[data-route-group="reader"] .mobile-topbar,
+    body[data-route-group="reader"] .store-footer,
+    body[data-route-group="reader"] .checkout-header,
+    body[data-route-group="reader"] .admin-rail { display: none !important; }
+    body[data-route-group="reader"] .app-main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+
+    body[data-route-group="admin"] .store-rail,
+    body[data-route-group="admin"] .mobile-topbar,
+    body[data-route-group="admin"] .store-footer,
+    body[data-route-group="admin"] .checkout-header { display: none !important; }
+    body[data-route-group="admin"] .app-main { margin-left: var(--admin-rail-w); padding: 28px 32px 96px; }
+
+    body[data-route-group="store"] .checkout-header,
+    body[data-route-group="store"] .admin-rail { display: none !important; }
+
+    /* Store Fixed Left Rail */
+    .store-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--rail-w);
+      background: var(--store-surface);
+      border-right: 1px solid var(--store-border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      z-index: 40;
+      overflow-y: auto;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--store-border);
+      margin-bottom: 16px;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--store-primary);
+      color: var(--store-primary-ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    .brand-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--store-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .rail-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--store-muted);
+      padding: 10px 10px 6px;
+    }
+
+    .rail-nav { display: flex; flex-direction: column; gap: 3px; }
+    .rail-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--store-muted);
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      transition: background 0.15s, color 0.15s;
+    }
+    .rail-link:hover { background: var(--store-surface-alt); color: var(--store-ink); }
+    .rail-link.active {
+      background: var(--store-surface-alt);
+      color: var(--store-primary);
+      border-color: var(--store-border);
+      font-weight: 600;
+    }
+    .rail-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--store-bg);
+      color: var(--store-muted);
+      border: 1px solid var(--store-border);
+    }
+
+    .rail-series-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+    .series-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; flex-shrink: 0; }
+
+    .rail-bottom {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--store-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Mobile Topbar & Drawer */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      height: 56px;
+      background: var(--store-surface);
+      border-bottom: 1px solid var(--store-border);
+      padding: 0 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--store-border);
+      background: var(--store-surface);
+      color: var(--store-ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .icon-btn:hover { background: var(--store-surface-alt); }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 13, 12, 0.55);
+      z-index: 60;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 290px;
+      max-width: 86vw;
+      background: var(--store-surface);
+      color: var(--store-ink);
+      border-right: 1px solid var(--store-border);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      z-index: 61;
+    }
+
+    /* Checkout Minimal Header */
+    .checkout-header {
+      background: var(--store-surface);
+      border-bottom: 1px solid var(--store-border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Admin Fixed Left Rail */
+    .admin-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--admin-rail-w);
+      background: #0B1513;
+      color: #ECF5F3;
+      border-right: 1px solid #1E332E;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 40;
+    }
+    .admin-rail .rail-group-label { color: #84A39D; }
+    .admin-rail .rail-link { color: #B4C8C4; }
+    .admin-rail .rail-link:hover { background: #152522; color: #FFFFFF; }
+    .admin-rail .rail-link.active { background: #0F766E; color: #FFFFFF; border-color: #14B8A6; }
+
+    /* Main Content Container */
+    .app-main {
+      margin-left: var(--rail-w);
+      padding: 28px 36px 84px;
+      min-height: 100vh;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    /* Screens */
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Typography & Buttons */
+    h1, h2, h3, .serif { font-family: var(--font-display); letter-spacing: -0.02em; margin: 0; }
+    .page-title { font-size: clamp(28px, 3.6vw, 40px); font-weight: 700; line-height: 1.12; }
+    .section-title { font-size: clamp(24px, 2.8vw, 32px); font-weight: 700; line-height: 1.18; }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--store-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--store-primary);
+      color: var(--store-primary-ink);
+      border-color: var(--store-primary);
+    }
+    .btn-primary:hover { background: var(--store-primary-hover); border-color: var(--store-primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--store-surface);
+      color: var(--store-ink);
+      border-color: var(--store-border);
+    }
+    .btn-secondary:hover { background: var(--store-surface-alt); }
+    .btn-danger {
+      background: var(--store-danger);
+      color: #FFFFFF;
+      border-color: var(--store-danger);
+    }
+    .btn-sm { padding: 7px 12px; font-size: 13px; }
+
+    /* Inputs */
+    .input-field {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--store-border);
+      background: var(--store-surface);
+      color: var(--store-ink);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--store-muted);
+      margin-bottom: 18px;
+    }
+    .breadcrumb button { background: none; border: none; padding: 0; color: inherit; font: inherit; }
+    .breadcrumb button:hover { color: var(--store-primary); text-decoration: underline; }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--store-surface);
+      border: 1px solid var(--store-border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-ok { background: var(--badge-ok-bg); color: var(--badge-ok-ink); }
+    .badge-warn { background: var(--badge-warn-bg); color: var(--badge-warn-ink); }
+    .badge-info { background: var(--badge-info-bg); color: var(--badge-info-ink); }
+    .badge-danger { background: var(--badge-danger-bg); color: var(--badge-danger-ink); }
+
+    /* Book Cover 17:24 */
+    .book-cover {
+      aspect-ratio: 17 / 24;
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--store-border);
+      position: relative;
+      display: block;
+      box-shadow: 0 12px 28px rgba(11, 25, 23, 0.14);
+    }
+    .book-cover svg { width: 100%; height: 100%; display: block; }
+
+    /* Exhibition Spread 2-Column Hero */
+    .exhibition-hero {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr;
+      gap: 20px;
+      margin-bottom: 28px;
+      align-items: stretch;
+    }
+    .hero-thesis {
+      background: var(--store-surface);
+      border: 1px solid var(--store-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .hero-thesis h1 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.08; font-weight: 700; }
+    .hero-series-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--store-border);
+    }
+    .hero-stage {
+      background: linear-gradient(155deg, #0D2622 0%, #133B34 100%);
+      border: 1px solid #1E4D45;
+      border-radius: var(--radius-lg);
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #ECF5F3;
+    }
+    .hero-stage .book-cover { max-width: 210px; }
+
+    /* Responsive Layouts (replacing all inline grids) */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .book-detail-layout { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start; }
+    .combo-detail-layout { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 24px; align-items: center; }
+
+    /* Interactive W5 Graph Lab */
+    .lab-panel {
+      background: var(--store-surface);
+      border: 1px solid var(--store-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .graph-canvas-wrap {
+      background: var(--store-bg);
+      border: 1px solid var(--store-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .palette-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--store-border);
+      background: var(--store-surface);
+      color: var(--store-ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .color-chip.selected { border-color: var(--store-ink); box-shadow: 0 0 0 2px var(--store-surface-alt); }
+    .color-chip.locked { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
+    .swatch { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+    /* Book Card */
+    .book-card {
+      background: var(--store-surface);
+      border: 1px solid var(--store-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .book-card:hover { transform: translateY(-2px); border-color: var(--store-primary); }
+
+    /* Details / TOC */
+    details.toc-part {
+      border: 1px solid var(--store-border);
+      border-radius: var(--radius-sm);
+      background: var(--store-surface);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    details.toc-part summary {
+      padding: 12px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--store-surface-alt);
+    }
+    .toc-lessons { padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .toc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--store-border);
+      font-size: 14px;
+    }
+    .toc-row:last-child { border-bottom: none; }
+
+    /* Progress Bar */
+    .progress-track { height: 7px; border-radius: 999px; background: var(--store-surface-alt); overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; background: var(--store-primary); border-radius: 999px; }
+
+    /* Tables & Mobile Admin Cards */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--store-border); border-radius: var(--radius-md); background: var(--store-surface); box-shadow: var(--card-shadow); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--store-border); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--store-muted); background: var(--store-surface-alt); }
+    tr:last-child td { border-bottom: none; }
+    .mobile-orders-cards { display: none; flex-direction: column; gap: 12px; }
+
+    /* Reader (Route Group: reader) */
+    .reader-shell {
+      min-height: 100vh;
+      --book-bg: #FAF9F5;
+      --book-ink: #181A18;
+      --book-muted: #55605D;
+      --book-border: #E2DFD5;
+      --book-accent: #0F766E;
+      --book-callout: #F0F5F3;
+      background: var(--book-bg);
+      color: var(--book-ink);
+      transition: background 0.2s, color 0.2s;
+    }
+    .reader-shell[data-book-theme="sepia"] {
+      --book-bg: #F2E7D3;
+      --book-ink: #2E2216;
+      --book-muted: #6C5844;
+      --book-border: #DECDB0;
+      --book-accent: #8C4A1C;
+      --book-callout: #EAE0CA;
+    }
+    .reader-shell[data-book-theme="dem"] {
+      --book-bg: #0F1413;
+      --book-ink: #DFEAE7;
+      --book-muted: #93ABA5;
+      --book-border: #23332F;
+      --book-accent: #2DD4BF;
+      --book-callout: #16221F;
+    }
+    .reader-toolbar {
+      position: sticky;
+      top: 0;
+      min-height: 52px;
+      background: var(--book-bg);
+      border-bottom: 1px solid var(--book-border);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 30;
+    }
+    .reader-article {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 36px 20px 88px;
+      font-family: var(--font-display);
+      font-size: var(--reader-fs, 19px);
+      line-height: 1.75;
+      position: relative;
+      user-select: none;
+    }
+    .reader-callout {
+      background: var(--book-callout);
+      border-left: 3px solid var(--book-accent);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .reader-watermark {
+      position: fixed;
+      bottom: 16px;
+      left: 20px;
+      font-size: 12px;
+      opacity: 0.35;
+      pointer-events: none;
+      font-family: var(--font-sans);
+    }
+
+    /* Sticky Buy Bar Mobile */
+    .sticky-buy-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--store-surface);
+      border-top: 1px solid var(--store-border);
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 38;
+    }
+
+    /* Footer */
+    .store-footer {
+      margin-top: 56px;
+      padding-top: 28px;
+      border-top: 1px solid var(--store-border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--store-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 13, 12, 0.6);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--store-surface);
+      color: var(--store-ink);
+      border: 1px solid var(--store-border);
+      border-radius: var(--radius-md);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+    }
+
+    /* Dev Screen Switcher */
+    .dev-switcher {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 90;
+      background: var(--store-surface);
+      border: 1px solid var(--store-border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      max-width: 340px;
+      font-size: 12px;
+    }
+    .dev-switcher-head {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dev-switcher-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--store-border);
+      max-height: 55vh;
+      overflow-y: auto;
+      display: none;
+    }
+    .dev-switcher.open .dev-switcher-body { display: block; }
+    .dev-group-title { font-size: 10px; text-transform: uppercase; color: var(--store-muted); margin: 8px 0 4px; font-weight: 700; }
+    .dev-btn-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+    .dev-btn {
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--store-border);
+      background: var(--store-bg);
+      color: var(--store-ink);
+      font-size: 11px;
+    }
+    .dev-btn.active { background: var(--store-primary); color: var(--store-primary-ink); border-color: var(--store-primary); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0B1917;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 95;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    .auth-card { max-width: 440px; margin: 28px auto; padding: 28px; }
+    .books-search-wrap { min-width: 240px; flex: 1; max-width: 320px; }
+
+    /* Intermediate Desktop Breakpoint <= 1240px */
+    @media (max-width: 1240px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .exhibition-hero { grid-template-columns: 1.2fr 0.85fr; }
+    }
+
+    /* Responsive <= 900px (Mobile 375px safe) */
+    @media (max-width: 900px) {
+      .store-rail { display: none; }
+      body[data-route-group="store"] .mobile-topbar { display: flex; padding: 0 16px; }
+      .checkout-header { padding: 12px 16px; }
+      .app-main { margin-left: 0; padding: 20px 18px 104px; }
+      .exhibition-hero, .lab-panel, .grid-4, .grid-3, .grid-2,
+      .book-detail-layout, .combo-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .exhibition-hero > *, .lab-panel > *, .grid-4 > *, .grid-3 > *, .grid-2 > *,
+      .book-detail-layout > *, .combo-detail-layout > * { min-width: 0; }
+      .hero-thesis { padding: 20px 18px; }
+      .hero-stage { padding: 20px 16px; }
+      .lab-panel { padding: 18px 16px; }
+      .card { padding: 16px; }
+      .book-card .book-cover, .book-detail-layout .book-cover { max-width: 200px; margin: 0 auto; }
+      .books-search-wrap { min-width: 0; max-width: none; width: 100%; }
+      body[data-route-group="admin"] .admin-rail {
+        position: static;
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+        padding: 10px 16px;
+        gap: 6px;
+      }
+      body[data-route-group="admin"] .admin-brand,
+      body[data-route-group="admin"] .admin-rail .rail-group-label { display: none; }
+      body[data-route-group="admin"] .admin-back-wrap { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; }
+      body[data-route-group="admin"] .admin-rail .rail-link { width: auto; white-space: nowrap; flex-shrink: 0; padding: 7px 12px; font-size: 13px; }
+      body[data-route-group="admin"] .app-main { margin-left: 0; padding: 18px 18px 96px; }
+      .sticky-buy-bar.active-bar { display: flex; }
+      body.has-sticky-bar .dev-switcher { bottom: 76px; }
+      .admin-orders-desktop { display: none; }
+      .mobile-orders-cards { display: flex; }
+    }
+
+    @media (max-width: 640px) {
+      .btn { white-space: normal; text-align: center; line-height: 1.35; }
+      .auth-card { padding: 20px 18px; margin: 12px auto; }
+      .reader-article { padding: 24px 18px 96px; }
+      .reader-watermark { position: static; margin-top: 24px; opacity: 0.45; }
+      .dev-switcher.open { left: 16px; right: 16px; max-width: none; }
+    }
+
+    @media (max-width: 520px) {
+      .library-book-card { flex-direction: column; align-items: flex-start !important; }
+    }
+  </style>
+</head>
+<body data-route-group="store" data-theme="light">
+
+  <!-- STORE FIXED LEFT RAIL (Route Group: store) -->
+  <aside class="store-rail" aria-label="Điều hướng thư viện">
+    <div class="brand-lockup">
+      <div class="brand-mark">F</div>
+      <div>
+        <div class="brand-name">FastDocs</div>
+        <div class="brand-sub">Kinetic Library</div>
+      </div>
+    </div>
+
+    <div class="rail-group-label">Không gian thư viện</div>
+    <nav class="rail-nav">
+      <button class="rail-link active" data-nav="screen-home" onclick="navigate('screen-home')">
+        <span>01. Sảnh triển lãm</span><span class="rail-count">Trang chủ</span>
+      </button>
+      <button class="rail-link" data-nav="screen-books" onclick="navigate('screen-books')">
+        <span>02. Tủ sách chuyên khảo</span><span class="rail-count tabular">10</span>
+      </button>
+      <button class="rail-link" data-nav="screen-combos" onclick="navigate('screen-combos')">
+        <span>03. Combo lộ trình</span><span class="rail-count tabular">4</span>
+      </button>
+      <button class="rail-link" data-nav="screen-library" onclick="navigate('screen-library')">
+        <span>04. Tủ sách của tôi</span><span class="rail-count tabular">2</span>
+      </button>
+    </nav>
+
+    <div class="rail-group-label" style="margin-top:12px;">Bộ sách (4 Series)</div>
+    <div class="rail-series-list">
+      <button class="rail-link" onclick="openSeriesCatalog('to-hop')">
+        <span><span class="series-dot" style="background:#0F766E;"></span>Tổ hợp &amp; Đồ thị</span>
+      </button>
+      <button class="rail-link" onclick="openSeriesCatalog('so-hoc')">
+        <span><span class="series-dot" style="background:#2563EB;"></span>Số học &amp; Đại số</span>
+      </button>
+      <button class="rail-link" onclick="openSeriesCatalog('hinh-hoc')">
+        <span><span class="series-dot" style="background:#B45309;"></span>Hình học Phẳng</span>
+      </button>
+      <button class="rail-link" onclick="openSeriesCatalog('giai-tich')">
+        <span><span class="series-dot" style="background:#7C3AED;"></span>Giải tích &amp; BĐT</span>
+      </button>
+    </div>
+
+    <div class="rail-bottom">
+      <button class="btn btn-secondary btn-sm" onclick="toggleStoreTheme()" style="width:100%; justify-content:space-between;">
+        <span>Giao diện</span><span id="theme-label-rail">Sáng</span>
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('screen-login')" style="width:100%;">
+        Đăng nhập / Tài khoản
+      </button>
+      <button class="rail-link" data-nav="screen-legal" onclick="navigate('screen-legal')" style="font-size:12px; padding:6px 8px;">
+        Điều khoản &amp; Hoàn tiền
+      </button>
+    </div>
+  </aside>
+
+  <!-- MOBILE TOPBAR & DRAWER (<= 900px, Route Group: store) -->
+  <header class="mobile-topbar">
+    <button class="icon-btn" onclick="toggleMobileDrawer(true)" aria-label="Mở menu">☰ Menu</button>
+    <div style="text-align:center; overflow:hidden;">
+      <div style="font-family:var(--font-display); font-size:18px; font-weight:700; line-height:1.1;">FastDocs</div>
+      <div id="mobile-page-title" style="font-size:11px; color:var(--store-muted); white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">Sảnh triển lãm</div>
+    </div>
+    <button class="icon-btn" onclick="toggleStoreTheme()">Sáng/Tối</button>
+  </header>
+
+  <div id="mobile-drawer-backdrop" class="drawer-backdrop" onclick="if(event.target===this) toggleMobileDrawer(false)">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--store-border);">
+        <strong style="font-family:var(--font-display); font-size:20px;">Thư viện FastDocs</strong>
+        <button class="icon-btn" onclick="toggleMobileDrawer(false)">✕</button>
+      </div>
+      <button class="rail-link" data-nav="screen-home" onclick="navigate('screen-home'); toggleMobileDrawer(false)">01. Sảnh triển lãm</button>
+      <button class="rail-link" data-nav="screen-books" onclick="navigate('screen-books'); toggleMobileDrawer(false)">02. Tủ sách chuyên khảo</button>
+      <button class="rail-link" data-nav="screen-combos" onclick="navigate('screen-combos'); toggleMobileDrawer(false)">03. Combo lộ trình</button>
+      <button class="rail-link" data-nav="screen-library" onclick="navigate('screen-library'); toggleMobileDrawer(false)">04. Tủ sách của tôi</button>
+      <button class="rail-link" data-nav="screen-legal" onclick="navigate('screen-legal'); toggleMobileDrawer(false)">Điều khoản &amp; Chính sách</button>
+      <hr style="border:none; border-top:1px solid var(--store-border); width:100%; margin:8px 0;" />
+      <button class="btn btn-primary" onclick="navigate('screen-login'); toggleMobileDrawer(false)">Đăng nhập</button>
+    </div>
+  </div>
+
+  <!-- READER TOC DRAWER -->
+  <div id="reader-toc-backdrop" class="drawer-backdrop" onclick="if(event.target===this) toggleReaderToc(false)">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--store-border);">
+        <strong style="font-family:var(--font-display); font-size:20px;">Mục lục sách</strong>
+        <button class="icon-btn" onclick="toggleReaderToc(false)">✕</button>
+      </div>
+      <div style="font-size:12px; font-weight:700; color:var(--store-muted); margin-top:8px;">Phần I · Nhập môn Đồ thị</div>
+      <button class="rail-link" onclick="loadReaderLesson(0); toggleReaderToc(false)">1.1. Bắt tay và Bậc chẵn</button>
+      <button class="rail-link active" onclick="loadReaderLesson(1); toggleReaderToc(false)">1.2. Chu trình Euler &amp; Königsberg</button>
+      <div style="font-size:12px; font-weight:700; color:var(--store-muted); margin-top:10px;">Phần II · Đồ thị Phẳng</div>
+      <button class="rail-link" onclick="showToast('Bài 2.1 thuộc phần trả phí — vui lòng mở khóa'); toggleReaderToc(false)">2.1. Công thức Euler V − E + F = 2 🔒</button>
+      <button class="rail-link" onclick="showToast('Bài 2.2 thuộc phần trả phí — vui lòng mở khóa'); toggleReaderToc(false)">2.2. Sắc số &amp; Bánh xe W₅ 🔒</button>
+    </div>
+  </div>
+
+  <!-- CHECKOUT HEADER (Route Group: checkout) -->
+  <header class="checkout-header">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <button class="btn btn-secondary btn-sm" onclick="navigate('screen-home')">← Quay lại cửa hàng</button>
+      <strong style="font-family:var(--font-display); font-size:20px;">FastDocs Checkout</strong>
+    </div>
+    <button class="icon-btn" onclick="toggleStoreTheme()">Đổi Sáng/Tối</button>
+  </header>
+
+  <!-- ADMIN FIXED LEFT RAIL (Route Group: admin) -->
+  <aside class="admin-rail" aria-label="Quản trị FastDocs">
+    <div class="admin-brand" style="display:flex; align-items:center; gap:10px; padding:4px 6px 14px; border-bottom:1px solid #1E332E; margin-bottom:10px;">
+      <div class="brand-mark" style="background:#14B8A6; color:#042F2E;">A</div>
+      <div>
+        <div style="font-family:var(--font-display); font-size:19px; font-weight:700;">FastDocs Admin</div>
+        <div style="font-size:11px; color:#84A39D;">Vận hành hệ thống</div>
+      </div>
+    </div>
+    <div class="rail-group-label">Quản trị</div>
+    <button class="rail-link" data-nav="screen-admin-dashboard" onclick="navigate('screen-admin-dashboard')">Tổng quan</button>
+    <button class="rail-link" data-nav="screen-admin-orders" onclick="navigate('screen-admin-orders')">Duyệt đơn hàng</button>
+    <button class="rail-link" data-nav="screen-admin-books" onclick="navigate('screen-admin-books')">Quản lý Sách</button>
+    <button class="rail-link" data-nav="screen-admin-combos" onclick="navigate('screen-admin-combos')">Quản lý Combo</button>
+    <button class="rail-link" data-nav="screen-admin-entitlements" onclick="navigate('screen-admin-entitlements')">Quyền đọc &amp; Thiết bị</button>
+    <div class="admin-back-wrap" style="margin-top:auto; padding-top:12px; border-top:1px solid #1E332E;">
+      <button class="rail-link" onclick="navigate('screen-home')">← Về cửa hàng</button>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="container">
+
+      <!-- =========================================================
+           1. SCREEN HOME (/) — Route Group: (store)
+           ========================================================= -->
+      <section id="screen-home" class="screen active">
+        <div class="exhibition-hero">
+          <div class="hero-thesis">
+            <div>
+              <span class="eyebrow">01 · Ấn phẩm Chuyên khảo Olympic</span>
+              <h1 style="margin-top:12px;">Đọc toán học như một phòng thí nghiệm sống.</h1>
+              <p style="color:var(--store-muted); margin:14px 0 0; max-width:54ch;">
+                Chuyên khảo Toán Olympic &amp; STEM biên soạn theo chuẩn xuất bản điện tử, tích hợp mô phỏng trực quan và lộ trình gợi ý chứng minh hai tầng.
+              </p>
+            </div>
+            <div>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:18px;">
+                <button class="btn btn-primary" onclick="navigate('screen-book-detail')">Khám phá Lý thuyết Đồ thị</button>
+                <button class="btn btn-secondary" onclick="navigate('screen-reader')">Đọc thử chương mở đầu</button>
+              </div>
+              <div class="hero-series-strip">
+                <button class="btn btn-secondary btn-sm" onclick="openSeriesCatalog('to-hop')">01 · Tổ hợp &amp; Đồ thị</button>
+                <button class="btn btn-secondary btn-sm" onclick="openSeriesCatalog('so-hoc')">02 · Số học &amp; Đại số</button>
+                <button class="btn btn-secondary btn-sm" onclick="openSeriesCatalog('hinh-hoc')">03 · Hình học Phẳng</button>
+                <button class="btn btn-secondary btn-sm" onclick="openSeriesCatalog('giai-tich')">04 · Giải tích &amp; BĐT</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-stage">
+            <div class="book-cover" aria-label="Bìa minh họa Lý thuyết Đồ thị 17:24">
+              <svg viewBox="0 0 170 240" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="bg-tohop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0F4C45"/><stop offset="100%" stop-color="#07221E"/></linearGradient>
+                </defs>
+                <rect width="170" height="240" fill="url(#bg-tohop)"/>
+                <rect x="0" y="0" width="10" height="240" fill="#14B8A6"/>
+                <text x="20" y="24" fill="#5EEAD4" font-family="Be Vietnam Pro, sans-serif" font-size="8" font-weight="700">SERIES 01 · TỔ HỢP</text>
+                <circle cx="90" cy="92" r="46" stroke="#2DD4BF" stroke-width="1" stroke-dasharray="3 3" fill="none" opacity="0.5"/>
+                <polygon points="90,50 130,79 115,126 65,126 50,79" stroke="#99F6E4" stroke-width="1.4" fill="rgba(20,184,166,0.14)"/>
+                <line x1="90" y1="92" x2="90" y2="50" stroke="#5EEAD4" stroke-width="1.3"/>
+                <line x1="90" y1="92" x2="130" y2="79" stroke="#5EEAD4" stroke-width="1.3"/>
+                <line x1="90" y1="92" x2="115" y2="126" stroke="#5EEAD4" stroke-width="1.3"/>
+                <line x1="90" y1="92" x2="65" y2="126" stroke="#5EEAD4" stroke-width="1.3"/>
+                <line x1="90" y1="92" x2="50" y2="79" stroke="#5EEAD4" stroke-width="1.3"/>
+                <circle cx="90" cy="92" r="5" fill="#FBBF24"/>
+                <circle cx="90" cy="50" r="4" fill="#14B8A6"/><circle cx="130" cy="79" r="4" fill="#60A5FA"/>
+                <circle cx="115" cy="126" r="4" fill="#14B8A6"/><circle cx="65" cy="126" r="4" fill="#A78BFA"/>
+                <circle cx="50" cy="79" r="4" fill="#60A5FA"/>
+                <line x1="20" y1="158" x2="152" y2="158" stroke="#1E4D45" stroke-width="1"/>
+                <text x="20" y="180" fill="#ECF5F3" font-family="EB Garamond, serif" font-size="16" font-weight="700">Lý thuyết Đồ thị</text>
+                <text x="20" y="197" fill="#99F6E4" font-family="Be Vietnam Pro, sans-serif" font-size="8.5">ỨNG DỤNG TRONG OLYMPIC</text>
+                <text x="20" y="222" fill="#5EEAD4" font-family="Be Vietnam Pro, sans-serif" font-size="8">Ban Biên Tập FastDocs · 17:24</text>
+              </svg>
+            </div>
+            <div style="font-size:12px; color:#99F6E4; text-align:center;">Ấn phẩm tiêu điểm · Minh họa tỷ lệ 17:24</div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LAB: 4-Coloring Planar Wheel Graph W5 -->
+        <section class="lab-panel" aria-label="Phòng thí nghiệm tô 4 màu đồ thị W5">
+          <div>
+            <span class="eyebrow">Phòng thí nghiệm tương tác · Định lý 4 Màu</span>
+            <h2 class="section-title" style="margin-top:8px;">Thử thách Tô màu Đồ thị Phẳng <span class="math-inline">W<sub>5</sub></span></h2>
+            <p style="color:var(--store-muted); margin:10px 0 12px;">
+              Vành ngoài là chu trình lẻ <span class="math-inline">C<sub>5</sub></span> (cần ít nhất 3 màu), đỉnh tâm <span class="math-inline">v<sub>0</sub></span> kề cả 5 đỉnh ngoài nên sắc số chính xác là <strong class="tabular">χ(W<sub>5</sub>) = 4</strong>. Bấm đỉnh để tô, bấm lại cùng màu để bỏ tô.
+            </p>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+              <button id="btn-w5-3color-mode" class="btn btn-secondary btn-sm" onclick="toggleW5ThreeColorMode()">Chế độ: 4 màu chuẩn (Bấm để thử 3 màu)</button>
+            </div>
+            <div class="palette-row" id="w5-palette">
+              <button class="color-chip selected" data-color="#0F766E" data-name="Ngọc" onclick="selectW5Color(this)">
+                <span class="swatch" style="background:#0F766E;"></span>Ngọc
+              </button>
+              <button class="color-chip" data-color="#2563EB" data-name="Cobalt" onclick="selectW5Color(this)">
+                <span class="swatch" style="background:#2563EB;"></span>Cobalt
+              </button>
+              <button class="color-chip" data-color="#D97706" data-name="Hổ phách" onclick="selectW5Color(this)">
+                <span class="swatch" style="background:#D97706;"></span>Hổ phách
+              </button>
+              <button id="w5-chip-4" class="color-chip" data-color="#7C3AED" data-name="Tím" onclick="selectW5Color(this)">
+                <span class="swatch" style="background:#7C3AED;"></span>Tím (Màu 4)
+              </button>
+            </div>
+            <div id="w5-status" class="badge badge-info" style="margin-bottom:14px;">Đã tô: 0/6 đỉnh · Xung đột: 0</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="solveW5Demo()">Tô mẫu hợp lệ</button>
+              <button class="btn btn-secondary btn-sm" onclick="hintW5()">Gợi ý định lý</button>
+              <button class="btn btn-secondary btn-sm" onclick="resetW5()">Đặt lại</button>
+            </div>
+            <p id="w5-hint-box" style="font-size:13px; color:var(--store-muted); margin:10px 0 0; min-height:20px;"></p>
+          </div>
+
+          <div class="graph-canvas-wrap">
+            <svg id="w5-svg" viewBox="0 0 400 290" width="100%" style="max-width:380px;" aria-label="Đồ thị bánh xe W5 tương tác">
+              <g id="w5-edges"></g>
+              <g id="w5-nodes"></g>
+            </svg>
+            <div style="font-size:12px; color:var(--store-muted); margin-top:4px;">Bấm vào <span class="math-inline">v<sub>0</sub>..v<sub>5</sub></span> để tô hoặc bỏ tô · Hỗ trợ Sáng/Tối</div>
+          </div>
+        </section>
+
+        <!-- INTERACTIVE 2-TIER PROOF EXPLORER (Synced with spec.md) -->
+        <section class="card" style="margin-bottom:32px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+            <div>
+              <span class="eyebrow">Trình khám phá Chứng minh 2 tầng</span>
+              <h2 class="section-title" style="margin-top:4px;">Vì sao không thể tô <span class="math-inline">W<sub>5</sub></span> chỉ bằng 3 màu?</h2>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="navigate('screen-reader')">Xem trọn bài học mẫu →</button>
+          </div>
+          <p style="color:var(--store-muted); margin:0 0 14px;">
+            Thay vì đưa ngay lời giải, mỗi chuyên khảo FastDocs thiết kế hai tầng gợi ý mở dần để người học tự suy luận trước khi đối chiếu chứng minh hoàn chỉnh.
+          </p>
+          <details class="toc-part">
+            <summary><span>Tầng 1 · Gợi ý định hướng (Số màu tối thiểu trên chu trình lẻ C<sub>5</sub>)</span><span class="badge badge-info">Mở gợi ý 1</span></summary>
+            <div class="toc-lessons"><p style="margin:6px 0 0; font-size:14px;">Nếu chỉ dùng 2 màu xen kẽ cho v<sub>1</sub> → v<sub>2</sub> → v<sub>3</sub> → v<sub>4</sub> → v<sub>5</sub>, đỉnh v<sub>5</sub> sẽ cùng màu với v<sub>1</sub> nhưng lại kề v<sub>1</sub>. Do đó chu trình lẻ C<sub>5</sub> bắt buộc dùng ít nhất 3 màu.</p></div>
+          </details>
+          <details class="toc-part" style="margin-bottom:0;">
+            <summary><span>Tầng 2 · Chốt hạ phản chứng tại đỉnh tâm v<sub>0</sub></span><span class="badge badge-ok">Mở gợi ý 2</span></summary>
+            <div class="toc-lessons"><p style="margin:6px 0 0; font-size:14px;">Vì v<sub>0</sub> kề cả 5 đỉnh của C<sub>5</sub>, màu của v<sub>0</sub> phải khác cả 3 màu đã xuất hiện trên C<sub>5</sub>. Suy ra χ(W<sub>5</sub>) ≥ 4, và cách tô xen kẽ cộng màu thứ 4 cho v<sub>0</sub> chứng tỏ χ(W<sub>5</sub>) = 4.</p></div>
+          </details>
+        </section>
+
+        <!-- FEATURED CATALOGUE -->
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:16px; gap:12px; flex-wrap:wrap;">
+          <div>
+            <span class="eyebrow">02 · Tuyển tập nổi bật</span>
+            <h2 class="section-title" style="margin-top:4px;">Chuyên khảo mới phát hành</h2>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="navigate('screen-books')">Xem tất cả 10 cuốn →</button>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:32px;">
+          <article class="book-card">
+            <div class="book-cover">
+              <svg viewBox="0 0 170 240"><rect width="170" height="240" fill="#0F3D37"/><rect width="9" height="240" fill="#14B8A6"/><text x="18" y="24" fill="#5EEAD4" font-size="8" font-weight="700">SERIES 01 · TỔ HỢP</text><circle cx="88" cy="90" r="42" stroke="#2DD4BF" stroke-width="1.3" fill="none"/><line x1="54" y1="68" x2="122" y2="112" stroke="#99F6E4" stroke-width="1.3"/><line x1="122" y1="68" x2="54" y2="112" stroke="#99F6E4" stroke-width="1.3"/><circle cx="88" cy="90" r="4" fill="#FBBF24"/><text x="18" y="182" fill="#fff" font-family="EB Garamond" font-size="16" font-weight="700">Lý thuyết Đồ thị</text><text x="18" y="200" fill="#99F6E4" font-size="8.5">ỨNG DỤNG OLYMPIC</text><text x="18" y="222" fill="#5EEAD4" font-size="8">FastDocs · 17:24</text></svg>
+            </div>
+            <div>
+              <span class="badge badge-ok">Đang mở bán</span>
+              <h3 style="font-size:19px; margin-top:8px;">Lý thuyết Đồ thị Olympic</h3>
+              <div style="font-size:13px; color:var(--store-muted); margin-top:4px;">Từ 149.000 đ · Trọn đời 299.000 đ</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="navigate('screen-book-detail')">Xem chi tiết</button>
+          </article>
+
+          <article class="book-card">
+            <div class="book-cover">
+              <svg viewBox="0 0 170 240"><rect width="170" height="240" fill="#172554"/><rect width="9" height="240" fill="#3B82F6"/><text x="18" y="24" fill="#93C5FD" font-size="8" font-weight="700">SERIES 02 · SỐ HỌC</text><rect x="34" y="48" width="104" height="84" rx="8" stroke="#60A5FA" stroke-width="1.3" fill="rgba(59,130,246,0.12)"/><text x="86" y="96" text-anchor="middle" fill="#DBEAFE" font-family="STIX Two Text" font-size="15" font-weight="600">a ≡ b (mod p)</text><text x="18" y="182" fill="#fff" font-family="EB Garamond" font-size="16" font-weight="700">Số học Đồng dư</text><text x="18" y="200" fill="#BFDBFE" font-size="8.5">THẶNG DƯ &amp; CẤP SỐ</text><text x="18" y="222" fill="#93C5FD" font-size="8">FastDocs · 17:24</text></svg>
+            </div>
+            <div>
+              <span class="badge badge-ok">Đang mở bán</span>
+              <h3 style="font-size:19px; margin-top:8px;">Số học Đồng dư &amp; Thặng dư</h3>
+              <div style="font-size:13px; color:var(--store-muted); margin-top:4px;">Từ 129.000 đ · Trọn đời 259.000 đ</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="navigate('screen-book-detail')">Xem chi tiết</button>
+          </article>
+
+          <article class="book-card">
+            <div class="book-cover">
+              <svg viewBox="0 0 170 240"><rect width="170" height="240" fill="#451A03"/><rect width="9" height="240" fill="#F59E0B"/><text x="18" y="24" fill="#FDE68A" font-size="8" font-weight="700">SERIES 03 · HÌNH HỌC</text><polygon points="88,46 134,126 42,126" stroke="#FBBF24" stroke-width="1.4" fill="rgba(245,158,11,0.12)"/><circle cx="88" cy="99" r="26" stroke="#FDE68A" stroke-width="1.2" fill="none"/><text x="18" y="182" fill="#fff" font-family="EB Garamond" font-size="16" font-weight="700">Biến hình Phẳng</text><text x="18" y="200" fill="#FDE68A" font-size="8.5">VỊ TỰ &amp; NGHỊCH ĐẢO</text><text x="18" y="222" fill="#FCD34D" font-size="8">FastDocs · 17:24</text></svg>
+            </div>
+            <div>
+              <span class="badge badge-warn">Sắp phát hành</span>
+              <h3 style="font-size:19px; margin-top:8px;">Phép biến hình Hình học</h3>
+              <div style="font-size:13px; color:var(--store-muted); margin-top:4px;">Dự kiến Q1/2027</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="navigate('screen-book-detail')">Xem lộ trình</button>
+          </article>
+
+          <article class="book-card">
+            <div class="book-cover">
+              <svg viewBox="0 0 170 240"><rect width="170" height="240" fill="#2E1065"/><rect width="9" height="240" fill="#8B5CF6"/><text x="18" y="24" fill="#DDD6FE" font-size="8" font-weight="700">SERIES 04 · GIẢI TÍCH</text><path d="M36 124 Q88 38 140 124" stroke="#C4B5FD" stroke-width="1.6" fill="none"/><line x1="36" y1="124" x2="140" y2="124" stroke="#A78BFA" stroke-width="1.2"/><text x="18" y="182" fill="#fff" font-family="EB Garamond" font-size="16" font-weight="700">Bất đẳng thức Lồi</text><text x="18" y="200" fill="#DDD6FE" font-size="8.5">JENSEN &amp; TIẾP TUYẾN</text><text x="18" y="222" fill="#C4B5FD" font-size="8">FastDocs · 17:24</text></svg>
+            </div>
+            <div>
+              <span class="badge badge-ok">Đang mở bán</span>
+              <h3 style="font-size:19px; margin-top:8px;">Bất đẳng thức &amp; Hàm lồi</h3>
+              <div style="font-size:13px; color:var(--store-muted); margin-top:4px;">Từ 139.000 đ · Trọn đời 279.000 đ</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="navigate('screen-book-detail')">Xem chi tiết</button>
+          </article>
+        </div>
+
+        <!-- COMBO SPOTLIGHT -->
+        <section class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; background:var(--store-surface-alt);">
+          <div style="max-width:600px;">
+            <span class="eyebrow">03 · Tiết kiệm đến 28%</span>
+            <h2 class="section-title" style="margin-top:6px;">Combo Toàn tập Tổ hợp &amp; Đồ thị (3 cuốn)</h2>
+            <p style="color:var(--store-muted); margin:8px 0 0;">Sở hữu trọn bộ 3 chuyên khảo Tổ hợp, Đồ thị và Đếm nâng cao với 1 lần duyệt đơn duy nhất.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+            <div>
+              <div style="font-size:12px; color:var(--store-muted); text-decoration:line-through;">897.000 đ</div>
+              <div class="tabular" style="font-size:24px; font-weight:700; color:var(--store-primary);">649.000 đ</div>
+            </div>
+            <button class="btn btn-primary" onclick="navigate('screen-combo-detail')">Xem Combo</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- =========================================================
+           2. SCREEN BOOKS (/books) — Route Group: (store)
+           ========================================================= -->
+      <section id="screen-books" class="screen">
+        <div class="breadcrumb">
+          <button onclick="navigate('screen-home')">Trang chủ</button><span>/</span><strong>Tủ sách chuyên khảo</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:16px;">
+          <div>
+            <h1 class="page-title">Tủ sách Chuyên khảo</h1>
+            <p style="color:var(--store-muted); margin:6px 0 0;">4 ấn phẩm đại diện cho 4 Series Toán Olympic (tổng kho 10 cuốn).</p>
+          </div>
+          <div class="books-search-wrap">
+            <input id="books-search-input" class="input-field" type="search" placeholder="Tìm theo tên sách hoặc chủ đề..." oninput="applyBooksFilter()" />
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+          <div id="books-series-tabs" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" data-series-tab="all" onclick="filterBooksSeries('all')">Tất cả (4)</button>
+            <button class="btn btn-secondary btn-sm" data-series-tab="to-hop" onclick="filterBooksSeries('to-hop')">Tổ hợp</button>
+            <button class="btn btn-secondary btn-sm" data-series-tab="so-hoc" onclick="filterBooksSeries('so-hoc')">Số học</button>
+            <button class="btn btn-secondary btn-sm" data-series-tab="hinh-hoc" onclick="filterBooksSeries('hinh-hoc')">Hình học</button>
+            <button class="btn btn-secondary btn-sm" data-series-tab="giai-tich" onclick="filterBooksSeries('giai-tich')">Giải tích &amp; BĐT</button>
+          </div>
+          <select id="books-status-filter" class="input-field" style="width:auto;" onchange="applyBooksFilter()">
+            <option value="all">Mọi trạng thái</option>
+            <option value="published">Đang mở bán</option>
+            <option value="coming_soon">Sắp phát hành</option>
+          </select>
+        </div>
+
+        <div id="books-catalog-grid" class="grid-3">
+          <article class="book-card" data-series="to-hop" data-status="published" data-title="lý thuyết đồ thị olympic tổ hợp">
+            <div class="book-cover"><svg viewBox="0 0 170 240"><rect width="170" height="240" fill="#0F3D37"/><rect width="9" height="240" fill="#14B8A6"/><text x="18" y="24" fill="#5EEAD4" font-size="8" font-weight="700">SERIES 01 · TỔ HỢP</text><circle cx="88" cy="90" r="42" stroke="#2DD4BF" stroke-width="1.3" fill="none"/><text x="18" y="182" fill="#fff" font-family="EB Garamond" font-size="16" font-weight="700">Lý thuyết Đồ thị</text><text x="18" y="222" fill="#5EEAD4" font-size="8">FastDocs · 17:24</text></svg></div>
+            <span class="badge badge-ok">Đã phát hành</span>
+            <h3 style="font-size:20px;">Lý thuyết Đồ thị Olympic</h3>
+            <p style="font-size:13px; color:var(--store-muted); margin:0;">18 bài học · 3 chương · 6 mô phỏng tương tác.</p>
+            <button class="btn btn-primary btn-sm" onclick="navigate('screen-book-detail')">Mở chi tiết</button>
+          </article>
+          <article class="book-card" data-series="so-hoc" data-status="published" data-title="số học đồng dư thặng dư">
+            <div class="book-cover"><svg viewBox="0 0 170 240"><rect width="170" height="240" fill="#172554"/><rect width="9" height="240" fill="#3B82F6"/><text x="18" y="24" fill="#93C5FD" font-size="8" font-weight="700">SERIES 02 · SỐ HỌC</text><rect x="34" y="48" width="104" height="84" rx="8" stroke="#60A5FA" stroke-width="1.3" fill="none"/><text x="86" y="96" text-anchor="middle" fill="#DBEAFE" font-family="STIX Two Text" font-size="15">a ≡ b (mod p)</text><text x="18" y="182" fill="#fff" font-family="EB Garamond" font-size="16" font-weight="700">Số học Đồng dư</text><text x="18" y="222" fill="#93C5FD" font-size="8">FastDocs · 17:24</text></svg></div>
+            <span class="badge badge-ok">Đã phát hành</span>
+            <h3 style="font-size:20px;">Số học Đồng dư &amp; Thặng dư</h3>
+            <p style="font-size:13px; color:var(--store-muted); margin:0;">14 bài học · 3 chương · Hệ thặng dư &amp; Cấp số.</p>
+            <button class="btn btn-primary btn-sm" onclick="navigate('screen-book-detail')">Mở chi tiết</button>
+          </article>
+          <article class="book-card" data-series="hinh-hoc" data-status="coming_soon" data-title="phép biến hình hình học phẳng">
+            <div class="book-cover"><svg viewBox="0 0 170 240"><rect width="170" height="240" fill="#451A03"/><rect width="9" height="240" fill="#F59E0B"/><text x="18" y="24" fill="#FDE68A" font-size="8" font-weight="700">SERIES 03 · HÌNH HỌC</text><polygon points="88,46 134,126 42,126" stroke="#FBBF24" stroke-width="1.4" fill="none"/><text x="18" y="182" fill="#fff" font-family="EB Garamond" font-size="16" font-weight="700">Biến hình Phẳng</text><text x="18" y="222" fill="#FCD34D" font-size="8">FastDocs · 17:24</text></svg></div>
+            <span class="badge badge-warn">Sắp phát hành</span>
+            <h3 style="font-size:20px;">Phép biến hình Hình học</h3>
+            <p style="font-size:13px; color:var(--store-muted); margin:0;">Đang hoàn thiện bộ hình vẽ động SVG.</p>
+            <button class="btn btn-secondary btn-sm" onclick="navigate('screen-book-detail')">Xem trước</button>
+          </article>
+          <article class="book-card" data-series="giai-tich" data-status="published" data-title="bất đẳng thức hàm lồi giải tích">
+            <div class="book-cover"><svg viewBox="0 0 170 240"><rect width="170" height="240" fill="#2E1065"/><rect width="9" height="240" fill="#8B5CF6"/><text x="18" y="24" fill="#DDD6FE" font-size="8" font-weight="700">SERIES 04 · GIẢI TÍCH</text><path d="M36 124 Q88 38 140 124" stroke="#C4B5FD" stroke-width="1.6" fill="none"/><text x="18" y="182" fill="#fff" font-family="EB Garamond" font-size="16" font-weight="700">Bất đẳng thức Lồi</text><text x="18" y="222" fill="#C4B5FD" font-size="8">FastDocs · 17:24</text></svg></div>
+            <span class="badge badge-ok">Đã phát hành</span>
+            <h3 style="font-size:20px;">Bất đẳng thức &amp; Hàm lồi</h3>
+            <p style="font-size:13px; color:var(--store-muted); margin:0;">16 bài học · Phương pháp tiếp tuyến &amp; Jensen.</p>
+            <button class="btn btn-primary btn-sm" onclick="navigate('screen-book-detail')">Mở chi tiết</button>
+          </article>
+        </div>
+        <div id="books-empty-msg" class="card" style="display:none; text-align:center; margin-top:16px;">Không tìm thấy cuốn sách phù hợp với bộ lọc hiện tại.</div>
+      </section>
+
+      <!-- =========================================================
+           3. SCREEN BOOK DETAIL (/books/[slug]) — Route Group: (store)
+           ========================================================= -->
+      <section id="screen-book-detail" class="screen">
+        <div class="breadcrumb">
+          <button onclick="navigate('screen-home')">Trang chủ</button><span>/</span>
+          <button onclick="navigate('screen-books')">Tủ sách</button><span>/</span>
+          <strong>Lý thuyết Đồ thị ứng dụng trong Olympic</strong>
+        </div>
+
+        <div class="book-detail-layout">
+          <div>
+            <div class="book-cover">
+              <svg viewBox="0 0 170 240">
+                <rect width="170" height="240" fill="#0F3D37"/><rect width="10" height="240" fill="#14B8A6"/>
+                <text x="20" y="24" fill="#5EEAD4" font-size="8" font-weight="700">SERIES 01 · TỔ HỢP</text>
+                <polygon points="90,50 130,79 115,126 65,126 50,79" stroke="#99F6E4" stroke-width="1.4" fill="rgba(20,184,166,0.14)"/>
+                <circle cx="90" cy="92" r="5" fill="#FBBF24"/>
+                <text x="20" y="180" fill="#ECF5F3" font-family="EB Garamond, serif" font-size="16" font-weight="700">Lý thuyết Đồ thị</text>
+                <text x="20" y="198" fill="#99F6E4" font-size="8.5">ỨNG DỤNG TRONG OLYMPIC</text>
+                <text x="20" y="222" fill="#5EEAD4" font-size="8">Ban Biên Tập FastDocs · 17:24</text>
+              </svg>
+            </div>
+            <button class="btn btn-secondary" style="width:100%; margin-top:12px;" onclick="navigate('screen-reader')">Đọc thử 2 bài miễn phí</button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div>
+              <span class="badge badge-ok">Series Tổ hợp · Xuất bản chính thức</span>
+              <h1 class="page-title" style="margin-top:8px;">Lý thuyết Đồ thị ứng dụng trong Olympic</h1>
+              <p style="color:var(--store-muted); margin:10px 0 0;">Hệ thống hóa từ bậc đỉnh, chu trình Euler–Hamilton đến Định lý Turán và phương pháp tô màu trên đồ thị phẳng.</p>
+            </div>
+
+            <div class="card">
+              <div style="font-size:13px; font-weight:700; text-transform:uppercase; color:var(--store-muted); margin-bottom:10px;">Chọn gói thời hạn đọc</div>
+              <div class="grid-3" id="plan-selector">
+                <button class="card" style="padding:12px; text-align:left; border-color:var(--store-border);" onclick="selectBookPlan(this,'149.000 đ','6 tháng')">
+                  <div style="font-size:13px; color:var(--store-muted);">6 tháng</div>
+                  <div class="tabular" style="font-size:18px; font-weight:700;">149.000 đ</div>
+                </button>
+                <button class="card" style="padding:12px; text-align:left; border-color:var(--store-border);" onclick="selectBookPlan(this,'199.000 đ','1 năm')">
+                  <div style="font-size:13px; color:var(--store-muted);">1 năm</div>
+                  <div class="tabular" style="font-size:18px; font-weight:700;">199.000 đ</div>
+                </button>
+                <button class="card" style="padding:12px; text-align:left; border-color:var(--store-primary); background:var(--store-surface-alt);" onclick="selectBookPlan(this,'299.000 đ','Trọn đời')">
+                  <div style="font-size:13px; color:var(--store-primary); font-weight:700;">Trọn đời</div>
+                  <div class="tabular" style="font-size:18px; font-weight:700;">299.000 đ</div>
+                </button>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:12px; color:var(--store-muted);">Gói đang chọn: <strong id="selected-plan-label">Trọn đời</strong></div>
+                  <div id="selected-plan-price" class="tabular" style="font-size:24px; font-weight:700; color:var(--store-primary);">299.000 đ</div>
+                </div>
+                <button class="btn btn-primary" onclick="navigate('screen-checkout')">Mua ngay qua VietQR</button>
+              </div>
+            </div>
+
+            <div>
+              <h2 style="font-size:22px; margin-bottom:10px;">Mục lục 3 tầng (Mở rộng / Thu gọn)</h2>
+              <details class="toc-part" open>
+                <summary><span>Phần I · Nhập môn Đồ thị &amp; Bậc đỉnh</span><span class="badge badge-ok">2 bài đọc thử</span></summary>
+                <div class="toc-lessons">
+                  <div class="toc-row">
+                    <span>1.1. Bắt tay và Bậc chẵn — Định lý Euler</span>
+                    <button class="btn btn-secondary btn-sm" onclick="loadReaderLesson(0); navigate('screen-reader')">Đọc thử</button>
+                  </div>
+                  <div class="toc-row">
+                    <span>1.2. Chu trình Euler &amp; Bảy cây cầu Königsberg</span>
+                    <button class="btn btn-secondary btn-sm" onclick="loadReaderLesson(1); navigate('screen-reader')">Đọc thử</button>
+                  </div>
+                </div>
+              </details>
+              <details class="toc-part">
+                <summary><span>Phần II · Đồ thị Phẳng &amp; Tô 4 màu</span><span class="badge badge-info">Đã khóa · 4 bài</span></summary>
+                <div class="toc-lessons">
+                  <div class="toc-row"><span>2.1. Công thức Euler V − E + F = 2</span><span class="badge badge-warn">Cần mở khóa</span></div>
+                  <div class="toc-row"><span>2.2. Sắc số đồ thị phẳng &amp; Bánh xe W<sub>5</sub></span><span class="badge badge-warn">Cần mở khóa</span></div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           4. SCREEN COMBOS (/combos) — Route Group: (store)
+           ========================================================= -->
+      <section id="screen-combos" class="screen">
+        <div class="breadcrumb">
+          <button onclick="navigate('screen-home')">Trang chủ</button><span>/</span><strong>Combo lộ trình</strong>
+        </div>
+        <h1 class="page-title">Combo Lộ trình Olympic</h1>
+        <p style="color:var(--store-muted); margin:6px 0 22px;">Mua trọn bộ chuyên khảo theo từng phân môn, tiết kiệm 20–28% so với mua lẻ.</p>
+        <div class="grid-2">
+          <article class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-ok">Tiết kiệm 28%</span>
+              <span class="tabular" style="font-size:13px; color:var(--store-muted);">3 đầu sách</span>
+            </div>
+            <h2 style="font-size:24px;">Combo Toàn tập Tổ hợp &amp; Đồ thị</h2>
+            <p style="margin:0; color:var(--store-muted); font-size:14px;">Bao gồm Lý thuyết Đồ thị, Nguyên lý Bất biến và Kỹ thuật Đếm nâng cao.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:8px;">
+              <strong class="tabular" style="font-size:22px; color:var(--store-primary);">649.000 đ</strong>
+              <button class="btn btn-primary btn-sm" onclick="navigate('screen-combo-detail')">Xem chi tiết Combo</button>
+            </div>
+          </article>
+          <article class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-info">Tiết kiệm 24%</span>
+              <span class="tabular" style="font-size:13px; color:var(--store-muted);">2 đầu sách</span>
+            </div>
+            <h2 style="font-size:24px;">Combo Số học &amp; Đa thức Olympic</h2>
+            <p style="margin:0; color:var(--store-muted); font-size:14px;">Đồng dư, Thặng dư bậc cao và Đa thức hệ số nguyên.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:8px;">
+              <strong class="tabular" style="font-size:22px; color:var(--store-primary);">429.000 đ</strong>
+              <button class="btn btn-primary btn-sm" onclick="navigate('screen-combo-detail')">Xem chi tiết Combo</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           5. SCREEN COMBO DETAIL (/combos/[slug]) — Route Group: (store)
+           ========================================================= -->
+      <section id="screen-combo-detail" class="screen">
+        <div class="breadcrumb">
+          <button onclick="navigate('screen-home')">Trang chủ</button><span>/</span>
+          <button onclick="navigate('screen-combos')">Combo</button><span>/</span>
+          <strong>Combo Toàn tập Tổ hợp &amp; Đồ thị</strong>
+        </div>
+        <div class="card combo-detail-layout">
+          <div>
+            <span class="badge badge-ok">Gói Trọn đời · 3 cuốn</span>
+            <h1 class="page-title" style="margin-top:8px;">Combo Toàn tập Tổ hợp &amp; Đồ thị</h1>
+            <p style="color:var(--store-muted); margin:10px 0 16px;">Mở khóa đồng thời cả 3 cuốn trong tủ sách cá nhân ngay sau khi admin duyệt chuyển khoản.</p>
+            <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:14px;">
+              <li>Lý thuyết Đồ thị ứng dụng trong Olympic (299.000 đ)</li>
+              <li>Nguyên lý Bất biến &amp; Đơn biến (299.000 đ)</li>
+              <li>Kỹ thuật Đếm &amp; Hàm sinh (299.000 đ)</li>
+            </ul>
+          </div>
+          <div class="card" style="background:var(--store-surface-alt);">
+            <div style="font-size:13px; color:var(--store-muted); text-decoration:line-through;">Giá lẻ: 897.000 đ</div>
+            <div class="tabular" style="font-size:30px; font-weight:700; color:var(--store-primary); margin:4px 0 14px;">649.000 đ</div>
+            <button class="btn btn-primary" style="width:100%;" onclick="navigate('screen-checkout')">Thanh toán Combo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           6. SCREEN LIBRARY (/library) — Route Group: (store)
+           ========================================================= -->
+      <section id="screen-library" class="screen">
+        <div class="breadcrumb">
+          <button onclick="navigate('screen-home')">Trang chủ</button><span>/</span><strong>Tủ sách của tôi</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+          <div>
+            <h1 class="page-title">Tủ sách Cá nhân</h1>
+            <p style="color:var(--store-muted); margin:6px 0 0;">Các ấn phẩm đã kích hoạt quyền đọc.</p>
+          </div>
+          <div id="library-filter-tabs" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="filterLibrary(this,'all')">Tất cả (2)</button>
+            <button class="btn btn-secondary btn-sm" onclick="filterLibrary(this,'lifetime')">Trọn đời</button>
+            <button class="btn btn-secondary btn-sm" onclick="filterLibrary(this,'timed')">Có thời hạn</button>
+          </div>
+        </div>
+
+        <div id="library-books-grid" class="grid-2" style="margin-bottom:22px;">
+          <article class="card library-book-card" data-plan-type="lifetime" style="display:flex; gap:16px; align-items:center;">
+            <div class="book-cover" style="width:92px; flex-shrink:0;"><svg viewBox="0 0 170 240"><rect width="170" height="240" fill="#0F3D37"/><rect width="10" height="240" fill="#14B8A6"/><circle cx="88" cy="90" r="42" stroke="#2DD4BF" stroke-width="2" fill="none"/><text x="18" y="190" fill="#fff" font-family="EB Garamond" font-size="18" font-weight="700">Đồ thị</text></svg></div>
+            <div style="flex:1; min-width:0;">
+              <span class="badge badge-ok">Trọn đời · Đã kích hoạt</span>
+              <h3 style="font-size:20px; margin-top:6px;">Lý thuyết Đồ thị Olympic</h3>
+              <div class="progress-track"><div class="progress-fill" style="width:38%;"></div></div>
+              <div style="font-size:12px; color:var(--store-muted); margin-bottom:10px;">Tiến độ: 38% (Bài 1.2)</div>
+              <button class="btn btn-primary btn-sm" onclick="navigate('screen-reader')">Đọc tiếp</button>
+            </div>
+          </article>
+          <article class="card library-book-card" data-plan-type="timed" style="display:flex; gap:16px; align-items:center;">
+            <div class="book-cover" style="width:92px; flex-shrink:0;"><svg viewBox="0 0 170 240"><rect width="170" height="240" fill="#172554"/><rect width="10" height="240" fill="#3B82F6"/><rect x="34" y="48" width="104" height="84" rx="8" stroke="#60A5FA" stroke-width="2" fill="none"/><text x="18" y="190" fill="#fff" font-family="EB Garamond" font-size="18" font-weight="700">Số học</text></svg></div>
+            <div style="flex:1; min-width:0;">
+              <span class="badge badge-info">Còn 142 ngày</span>
+              <h3 style="font-size:20px; margin-top:6px;">Số học Đồng dư &amp; Thặng dư</h3>
+              <div class="progress-track"><div class="progress-fill" style="width:15%;"></div></div>
+              <div style="font-size:12px; color:var(--store-muted); margin-bottom:10px;">Hết hạn: 22/04/2027</div>
+              <button class="btn btn-primary btn-sm" onclick="navigate('screen-reader')">Mở sách</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+          <div>
+            <strong>Thiết bị đang đăng nhập: <span id="device-count-label" class="tabular">1 / 2 thiết bị</span></strong>
+            <div style="font-size:13px; color:var(--store-muted); margin-top:4px;">Trình duyệt hiện tại (Windows Chrome) · Đã xác thực token bảo mật.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Đã đăng xuất các thiết bị khác (chỉ giữ phiên hiện tại)')">Đăng xuất thiết bị khác</button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           7. SCREEN LEGAL (/legal/[slug]) — Route Group: (store)
+           ========================================================= -->
+      <section id="screen-legal" class="screen">
+        <div class="breadcrumb">
+          <button onclick="navigate('screen-home')">Trang chủ</button><span>/</span><strong>Điều khoản &amp; Chính sách</strong>
+        </div>
+        <h1 class="page-title">Pháp lý &amp; Chính sách FastDocs</h1>
+        <div id="legal-tabs" style="display:flex; gap:8px; flex-wrap:wrap; margin:16px 0;">
+          <button class="btn btn-primary btn-sm" onclick="switchLegalTab(this,'terms')">Điều khoản sử dụng</button>
+          <button class="btn btn-secondary btn-sm" onclick="switchLegalTab(this,'privacy')">Chính sách bảo mật</button>
+          <button class="btn btn-secondary btn-sm" onclick="switchLegalTab(this,'refund')">Hoàn tiền &amp; SLA VietQR</button>
+        </div>
+        <div class="card" id="legal-content-box">
+          <h2 style="font-size:24px; margin-bottom:10px;">1. Điều khoản Sử dụng &amp; Bản quyền</h2>
+          <p style="color:var(--store-muted); margin:0 0 10px;">Mỗi tài khoản đọc được phép đăng nhập tối đa trên 2 thiết bị cá nhân để bảo vệ bản quyền chuyên khảo số. Nghiêm cấm sao chép, trích xuất hàng loạt hoặc chia sẻ công khai tài khoản.</p>
+          <p style="color:var(--store-muted); margin:0;">Khi người học nâng cấp hoặc mua thêm Combo có chứa đầu sách đã sở hữu gói Trọn đời, hệ thống cam kết luôn bảo lưu vĩnh viễn thời hạn Trọn đời.</p>
+        </div>
+      </section>
+
+      <footer class="store-footer">
+        <div><strong>FastDocs</strong> · Thư viện Chuyên khảo Toán Olympic &amp; STEM</div>
+        <div style="display:flex; gap:16px; flex-wrap:wrap;">
+          <span>Hỗ trợ: Zalo OA &amp; Fanpage FastDocs (07:30–22:30)</span>
+          <button onclick="navigate('screen-legal')" style="background:none; border:none; padding:0; color:var(--store-primary); font-weight:600;">Điều khoản</button>
+        </div>
+      </footer>
+
+      <!-- =========================================================
+           8. SCREEN LOGIN (/login) — Route Group: (checkout)
+           ========================================================= -->
+      <section id="screen-login" class="screen">
+        <div class="card auth-card">
+          <span class="eyebrow">Tài khoản FastDocs</span>
+          <h1 style="font-size:30px; margin-top:6px;">Đăng nhập Thư viện</h1>
+          <p style="color:var(--store-muted); font-size:14px; margin:6px 0 18px;">Truy cập tủ sách đã mua trên tối đa 2 thiết bị cá nhân.</p>
+          <form onsubmit="event.preventDefault(); showToast('Đăng nhập mô phỏng thành công'); navigate('screen-library');" style="display:flex; flex-direction:column; gap:12px;">
+            <label style="font-size:13px; font-weight:600;">Email
+              <input class="input-field" type="email" required value="hocvien@fastdocs.vn" style="margin-top:5px;" />
+            </label>
+            <label style="font-size:13px; font-weight:600;">Mật khẩu
+              <input class="input-field" type="password" required value="••••••••" style="margin-top:5px;" />
+            </label>
+            <button type="submit" class="btn btn-primary" style="margin-top:6px;">Đăng nhập</button>
+          </form>
+          <div style="margin-top:16px; font-size:13px; color:var(--store-muted); text-align:center;">
+            Chưa có tài khoản? <button onclick="navigate('screen-register')" style="background:none; border:none; color:var(--store-primary); font-weight:700;">Đăng ký ngay</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           9. SCREEN REGISTER (/register) — Route Group: (checkout)
+           ========================================================= -->
+      <section id="screen-register" class="screen">
+        <div class="card auth-card">
+          <span class="eyebrow">Thành viên mới</span>
+          <h1 style="font-size:30px; margin-top:6px;">Tạo tài khoản FastDocs</h1>
+          <p style="color:var(--store-muted); font-size:14px; margin:6px 0 18px;">Lưu tiến độ đọc và nhận kích hoạt quyền đọc ngay sau khi duyệt VietQR.</p>
+          <form onsubmit="event.preventDefault(); showToast('Đã tạo tài khoản mô phỏng'); navigate('screen-checkout');" style="display:flex; flex-direction:column; gap:12px;">
+            <label style="font-size:13px; font-weight:600;">Họ và tên
+              <input class="input-field" type="text" required placeholder="Nguyễn Minh Anh" style="margin-top:5px;" />
+            </label>
+            <label style="font-size:13px; font-weight:600;">Email
+              <input class="input-field" type="email" required placeholder="ten@example.com" style="margin-top:5px;" />
+            </label>
+            <label style="font-size:13px; font-weight:600;">Mật khẩu (tối thiểu 8 ký tự)
+              <input class="input-field" type="password" required minlength="8" placeholder="••••••••" style="margin-top:5px;" />
+            </label>
+            <button type="submit" class="btn btn-primary" style="margin-top:6px;">Đăng ký &amp; Tiếp tục</button>
+          </form>
+          <div style="margin-top:16px; font-size:13px; color:var(--store-muted); text-align:center;">
+            Đã có tài khoản? <button onclick="navigate('screen-login')" style="background:none; border:none; color:var(--store-primary); font-weight:700;">Đăng nhập</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           10. SCREEN CHECKOUT (/checkout/[orderId]) — Route Group: (checkout)
+           ========================================================= -->
+      <section id="screen-checkout" class="screen">
+        <div style="max-width:880px; margin:0 auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+            <div>
+              <span class="eyebrow">Thanh toán chuyển khoản VietQR</span>
+              <h1 style="font-size:32px; margin-top:4px;">Đơn hàng <span class="tabular">FD8K3M9Q</span></h1>
+            </div>
+            <div class="badge badge-warn tabular" id="checkout-countdown">Hết hạn sau: 23:59:42</div>
+          </div>
+
+          <div class="grid-2" style="align-items:start;">
+            <div class="card" style="text-align:center;">
+              <div style="font-weight:700; margin-bottom:12px;">Quét mã VietQR bằng ứng dụng Ngân hàng</div>
+              <svg viewBox="0 0 180 180" width="180" height="180" style="background:#FFFFFF; padding:10px; border-radius:8px; border:1px solid var(--store-border);" aria-label="Mã QR VietQR mẫu">
+                <rect x="10" y="10" width="42" height="42" fill="#0B1917"/><rect x="18" y="18" width="26" height="26" fill="#fff"/><rect x="24" y="24" width="14" height="14" fill="#0F766E"/>
+                <rect x="128" y="10" width="42" height="42" fill="#0B1917"/><rect x="136" y="18" width="26" height="26" fill="#fff"/><rect x="142" y="24" width="14" height="14" fill="#0F766E"/>
+                <rect x="10" y="128" width="42" height="42" fill="#0B1917"/><rect x="18" y="136" width="26" height="26" fill="#fff"/><rect x="24" y="142" width="14" height="14" fill="#0F766E"/>
+                <rect x="68" y="20" width="14" height="14" fill="#0B1917"/><rect x="92" y="20" width="14" height="14" fill="#0B1917"/>
+                <rect x="68" y="68" width="44" height="44" rx="6" fill="#0F766E"/>
+                <text x="90" y="94" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">VietQR</text>
+                <rect x="68" y="132" width="22" height="12" fill="#0B1917"/><rect x="104" y="144" width="24" height="14" fill="#0B1917"/>
+              </svg>
+
+              <div style="text-align:left; margin-top:16px; display:flex; flex-direction:column; gap:8px; font-size:13px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 10px; background:var(--store-bg); border-radius:6px;">
+                  <span>Ngân hàng: <strong>MB Bank (Quân đội)</strong></span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 10px; background:var(--store-bg); border-radius:6px;">
+                  <span>Số TK: <strong class="tabular">090123456789</strong></span>
+                  <button class="btn btn-secondary btn-sm" onclick="showToast('Đã sao chép Số TK 090123456789')">Copy</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 10px; background:var(--store-bg); border-radius:6px;">
+                  <span>Chủ TK: <strong>FASTDOCS EDUCATION</strong></span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 10px; background:var(--store-bg); border-radius:6px;">
+                  <span>Nội dung: <code><strong>FD8K3M9Q</strong></code></span>
+                  <button class="btn btn-secondary btn-sm" onclick="showToast('Đã sao chép mã FD8K3M9Q')">Copy</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <div style="font-size:12px; color:var(--store-muted);">Sản phẩm</div>
+                <strong style="font-size:17px;">Lý thuyết Đồ thị Olympic — Gói Trọn đời</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; padding:10px 0; border-top:1px solid var(--store-border); border-bottom:1px solid var(--store-border);">
+                <span>Tổng thanh toán</span>
+                <strong class="tabular" style="font-size:22px; color:var(--store-primary);">299.000 đ</strong>
+              </div>
+              <div id="checkout-status-badge" class="badge badge-info" style="align-self:flex-start;">Trạng thái: Chờ chuyển khoản</div>
+              <button id="btn-confirm-transfer" class="btn btn-primary" onclick="markTransferReported()">Tôi đã chuyển khoản</button>
+              <div style="font-size:12px; color:var(--store-muted); line-height:1.5;">
+                • SLA duyệt thủ công: <strong>5–15 phút</strong> trong khung <strong>07:30–22:30</strong>.<br/>
+                • Bảo vệ chống spam: Tối đa 2 đơn chờ, mỗi đơn chỉ báo chuyển khoản 1 lần.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           11. SCREEN READER (/read/[bookSlug]/[lessonSlug]) — Route Group: (reader)
+           ========================================================= -->
+      <section id="screen-reader" class="screen">
+        <div id="reader-shell" class="reader-shell" data-book-theme="giay">
+          <div class="reader-toolbar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="navigate('screen-book-detail')">← Chi tiết</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleReaderToc(true)">☰ Mục lục</button>
+              <strong id="reader-lesson-title" style="font-size:14px;">1.2. Chu trình Euler &amp; Bảy cây cầu Königsberg</strong>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="setReaderTheme('giay')">Giấy</button>
+              <button class="btn btn-secondary btn-sm" onclick="setReaderTheme('sepia')">Sepia</button>
+              <button class="btn btn-secondary btn-sm" onclick="setReaderTheme('dem')">Đêm</button>
+              <button class="btn btn-secondary btn-sm" onclick="adjustReaderFont(-1)">A-</button>
+              <button class="btn btn-secondary btn-sm" onclick="adjustReaderFont(1)">A+</button>
+            </div>
+          </div>
+
+          <article class="reader-article" oncopy="return false;" oncontextmenu="return false;">
+            <div id="reader-chapter-eyebrow" style="font-family:var(--font-sans); font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--book-accent); font-weight:700;">Chương I · Nhập môn Đồ thị</div>
+            <h1 id="reader-h1" style="font-size:34px; margin:8px 0 18px; line-height:1.15;">Chu trình Euler &amp; Bảy cây cầu Königsberg</h1>
+            <div id="reader-body-content">
+              <p>
+                Một đồ thị liên thông hữu hạn <span class="math-inline">G = (V, E)</span> có chu trình đi qua mỗi cạnh đúng một lần khi và chỉ khi mọi đỉnh thuộc <span class="math-inline">V</span> đều có bậc chẵn. Đây là kết quả kinh điển mở đầu cho Lý thuyết Đồ thị hiện đại.
+              </p>
+              <div class="reader-callout">
+                <strong>Định lý 1.2 (Euler, 1736):</strong> Đồ thị vô hướng liên thông <span class="math-inline">G</span> là đồ thị Euler khi và chỉ khi <span class="math-inline">deg(v) ≡ 0 (mod 2)</span> với mọi <span class="math-inline">v ∈ V</span>.
+              </div>
+              <p>
+                Khi tiến vào một đỉnh trung gian, ta sử dụng 1 cạnh để đi vào và 1 cạnh khác để đi ra. Vì mỗi cạnh chỉ đi qua đúng 1 lần, số cạnh liên thuộc tại đỉnh đó bắt buộc chia hết cho 2.
+              </p>
+            </div>
+            <details style="margin-top:18px; border:1px solid var(--book-border); border-radius:8px; padding:12px 16px; font-family:var(--font-sans); font-size:14px;">
+              <summary style="font-weight:700; cursor:pointer; color:var(--book-accent);">Gợi ý tầng 1 · Hướng tiếp cận quy nạp</summary>
+              <p style="margin:8px 0 0;">Bắt đầu từ một đỉnh bất kỳ đi theo các cạnh chưa thăm cho tới khi không đi tiếp được; vì mọi đỉnh bậc chẵn, hành trình chỉ có thể dừng tại chính đỉnh xuất phát.</p>
+            </details>
+            <details style="margin-top:10px; border:1px solid var(--book-border); border-radius:8px; padding:12px 16px; font-family:var(--font-sans); font-size:14px;">
+              <summary style="font-weight:700; cursor:pointer; color:var(--book-accent);">Gợi ý tầng 2 · Ghép chu trình (Thuật toán Hierholzer)</summary>
+              <p style="margin:8px 0 0;">Nếu chu trình vừa dựng chưa phủ hết cạnh của <span class="math-inline">G</span>, tính liên thông đảm bảo tồn tại đỉnh chung với thành phần cạnh còn lại để nối ghép thành chu trình lớn hơn.</p>
+            </details>
+
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:32px; padding-top:20px; border-top:1px solid var(--book-border); font-family:var(--font-sans);">
+              <button class="btn btn-secondary btn-sm" onclick="loadReaderLesson(0)">← Bài trước (1.1)</button>
+              <button class="btn btn-primary btn-sm" onclick="showToast('Bài 2.1 thuộc phần trả phí — vui lòng mở khóa')">Bài tiếp theo (2.1 🔒) →</button>
+            </div>
+            <div class="reader-watermark">FastDocs · hocvien@fastdocs.vn · Bản quyền cá nhân</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           12. SCREEN ADMIN DASHBOARD (/admin) — Route Group: admin
+           ========================================================= -->
+      <section id="screen-admin-dashboard" class="screen">
+        <span class="eyebrow">FastDocs Operations</span>
+        <h1 class="page-title" style="margin-top:4px;">Tổng quan Vận hành</h1>
+        <div class="grid-4" style="margin:20px 0 24px;">
+          <div class="card"><div style="font-size:12px; color:var(--store-muted);">Đơn chờ duyệt</div><div class="tabular" style="font-size:28px; font-weight:700; color:var(--store-warn);">3</div></div>
+          <div class="card"><div style="font-size:12px; color:var(--store-muted);">Doanh thu tháng</div><div class="tabular" style="font-size:28px; font-weight:700; color:var(--store-primary);">14.850.000 đ</div></div>
+          <div class="card"><div style="font-size:12px; color:var(--store-muted);">Quyền đọc hoạt động</div><div class="tabular" style="font-size:28px; font-weight:700;">128</div></div>
+          <div class="card"><div style="font-size:12px; color:var(--store-muted);">SLA trung bình</div><div class="tabular" style="font-size:28px; font-weight:700; color:var(--store-ok);">8 phút</div></div>
+        </div>
+        <div class="card">
+          <h2 style="font-size:22px; margin-bottom:10px;">Thao tác nhanh</h2>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="navigate('screen-admin-orders')">Mở hàng đợi Duyệt đơn</button>
+            <button class="btn btn-secondary" onclick="navigate('screen-admin-books')">Kiểm tra danh mục Sách</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           13. SCREEN ADMIN ORDERS (/admin/orders) — Route Group: admin
+           ========================================================= -->
+      <section id="screen-admin-orders" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div>
+            <span class="eyebrow">Đối soát VietQR</span>
+            <h1 class="page-title" style="margin-top:4px;">Quản lý &amp; Duyệt Đơn hàng</h1>
+          </div>
+          <input id="admin-orders-search" class="input-field" type="search" placeholder="Tìm mã đơn hoặc email..." style="max-width:260px;" oninput="applyAdminOrdersFilter()" />
+        </div>
+
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px;" id="admin-order-tabs">
+          <button class="btn btn-primary btn-sm" onclick="filterAdminOrders(this,'all')">Tất cả</button>
+          <button class="btn btn-secondary btn-sm" onclick="filterAdminOrders(this,'reported')">Đã báo CK</button>
+          <button class="btn btn-secondary btn-sm" onclick="filterAdminOrders(this,'pending')">Chờ CK</button>
+          <button class="btn btn-secondary btn-sm" onclick="filterAdminOrders(this,'confirmed')">Đã duyệt</button>
+        </div>
+
+        <div class="table-wrap admin-orders-desktop">
+          <table>
+            <thead>
+              <tr><th>Mã đơn</th><th>Học viên</th><th>Sản phẩm</th><th>Số tiền</th><th>Trạng thái</th><th>Hành động</th></tr>
+            </thead>
+            <tbody id="admin-orders-tbody">
+              <tr data-order="FD8K3M9Q" data-status="reported" data-search="fd8k3m9q hocvien@fastdocs.vn">
+                <td class="tabular"><strong>FD8K3M9Q</strong></td>
+                <td>hocvien@fastdocs.vn</td>
+                <td>Lý thuyết Đồ thị (Trọn đời)</td>
+                <td class="tabular">299.000 đ</td>
+                <td><span class="badge badge-warn">Đã báo CK</span></td>
+                <td class="order-action-cell">
+                  <button class="btn btn-primary btn-sm" onclick="openOrderModal('FD8K3M9Q','approve')">Duyệt đơn</button>
+                  <button class="btn btn-secondary btn-sm" onclick="openOrderModal('FD8K3M9Q','reject')">Từ chối</button>
+                </td>
+              </tr>
+              <tr data-order="FD4N7P2W" data-status="pending" data-search="fd4n7p2w minh.toan@gmail.com">
+                <td class="tabular"><strong>FD4N7P2W</strong></td>
+                <td>minh.toan@gmail.com</td>
+                <td>Combo Tổ hợp &amp; Đồ thị</td>
+                <td class="tabular">649.000 đ</td>
+                <td><span class="badge badge-info">Chờ CK</span></td>
+                <td class="order-action-cell">
+                  <button class="btn btn-primary btn-sm" onclick="openOrderModal('FD4N7P2W','approve')">Duyệt đơn</button>
+                </td>
+              </tr>
+              <tr data-order="FD2R9X5H" data-status="confirmed" data-search="fd2r9x5h anh.olympic@edu.vn">
+                <td class="tabular"><strong>FD2R9X5H</strong></td>
+                <td>anh.olympic@edu.vn</td>
+                <td>Số học Đồng dư (1 năm)</td>
+                <td class="tabular">169.000 đ</td>
+                <td><span class="badge badge-ok">Đã duyệt</span></td>
+                <td class="order-action-cell"><span style="font-size:12px; color:var(--store-muted);">Đã cấp quyền</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile-first Order Cards (<= 900px) -->
+        <div id="admin-orders-mobile" class="mobile-orders-cards">
+          <div class="card" data-order="FD8K3M9Q" data-status="reported" data-search="fd8k3m9q hocvien@fastdocs.vn">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="tabular">FD8K3M9Q</strong><span class="badge badge-warn">Đã báo CK</span>
+            </div>
+            <div style="font-size:13px; color:var(--store-muted); margin:6px 0;">hocvien@fastdocs.vn · Lý thuyết Đồ thị</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <strong class="tabular" style="color:var(--store-primary);">299.000 đ</strong>
+              <div class="order-action-cell" style="display:flex; gap:6px;">
+                <button class="btn btn-primary btn-sm" onclick="openOrderModal('FD8K3M9Q','approve')">Duyệt</button>
+                <button class="btn btn-secondary btn-sm" onclick="openOrderModal('FD8K3M9Q','reject')">Từ chối</button>
+              </div>
+            </div>
+          </div>
+          <div class="card" data-order="FD4N7P2W" data-status="pending" data-search="fd4n7p2w minh.toan@gmail.com">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="tabular">FD4N7P2W</strong><span class="badge badge-info">Chờ CK</span>
+            </div>
+            <div style="font-size:13px; color:var(--store-muted); margin:6px 0;">minh.toan@gmail.com · Combo Tổ hợp</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <strong class="tabular" style="color:var(--store-primary);">649.000 đ</strong>
+              <div class="order-action-cell"><button class="btn btn-primary btn-sm" onclick="openOrderModal('FD4N7P2W','approve')">Duyệt</button></div>
+            </div>
+          </div>
+          <div class="card" data-order="FD2R9X5H" data-status="confirmed" data-search="fd2r9x5h anh.olympic@edu.vn">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="tabular">FD2R9X5H</strong><span class="badge badge-ok">Đã duyệt</span>
+            </div>
+            <div style="font-size:13px; color:var(--store-muted); margin:6px 0;">anh.olympic@edu.vn · Số học Đồng dư</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <strong class="tabular" style="color:var(--store-primary);">169.000 đ</strong>
+              <div class="order-action-cell"><span style="font-size:12px; color:var(--store-muted);">Đã cấp quyền</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           14. SCREEN ADMIN BOOKS (/admin/books) — Route Group: admin
+           ========================================================= -->
+      <section id="screen-admin-books" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+          <div>
+            <span class="eyebrow">Danh mục ấn phẩm</span>
+            <h1 class="page-title" style="margin-top:4px;">Quản lý Sách (No Hard Delete)</h1>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Mở form đồng bộ manifest.json từ kho mdx-book')">+ Đồng bộ Sách mới</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tên sách</th><th>Series</th><th>Trạng thái</th><th>Gói giá</th><th>Thao tác</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Lý thuyết Đồ thị Olympic</strong></td><td>Tổ hợp &amp; Đồ thị</td><td><span class="badge badge-ok">published</span></td><td class="tabular">149k / 199k / 299k</td><td><button class="btn btn-secondary btn-sm" onclick="showToast('Đã sao lưu cấu hình giá')">Cấu hình</button></td></tr>
+              <tr><td><strong>Số học Đồng dư &amp; Thặng dư</strong></td><td>Số học &amp; Đại số</td><td><span class="badge badge-ok">published</span></td><td class="tabular">129k / 169k / 259k</td><td><button class="btn btn-secondary btn-sm" onclick="showToast('Đã sao lưu cấu hình giá')">Cấu hình</button></td></tr>
+              <tr><td><strong>Phép biến hình Hình học</strong></td><td>Hình học Phẳng</td><td><span class="badge badge-warn">coming_soon</span></td><td class="tabular">Chưa mở bán</td><td><button class="btn btn-primary btn-sm" onclick="showToast('Đã chuyển trạng thái sẵn sàng kiểm duyệt')">Xuất bản</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           15. SCREEN ADMIN COMBOS (/admin/combos) — Route Group: admin
+           ========================================================= -->
+      <section id="screen-admin-combos" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+          <div>
+            <span class="eyebrow">Gói kết hợp</span>
+            <h1 class="page-title" style="margin-top:4px;">Quản lý Combo</h1>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Mở trình tạo Combo mới (mô phỏng)')">+ Tạo Combo</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tên Combo</th><th>Số đầu sách</th><th>Giá Combo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Combo Toàn tập Tổ hợp &amp; Đồ thị</strong></td><td class="tabular">3 cuốn</td><td class="tabular">649.000 đ</td><td><span class="badge badge-ok">Đang bán</span></td><td><button class="btn btn-secondary btn-sm" onclick="showToast('Đã tạm ẩn Combo')">Lưu trữ</button></td></tr>
+              <tr><td><strong>Combo Số học &amp; Đa thức</strong></td><td class="tabular">2 cuốn</td><td class="tabular">429.000 đ</td><td><span class="badge badge-ok">Đang bán</span></td><td><button class="btn btn-secondary btn-sm" onclick="showToast('Đã tạm ẩn Combo')">Lưu trữ</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           16. SCREEN ADMIN ENTITLEMENTS (/admin/entitlements) — Route Group: admin
+           ========================================================= -->
+      <section id="screen-admin-entitlements" class="screen">
+        <span class="eyebrow">Bản quyền &amp; Thiết bị</span>
+        <h1 class="page-title" style="margin:4px 0 18px;">Quyền đọc &amp; Giới hạn 2 Thiết bị</h1>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Học viên</th><th>Sách</th><th>Thời hạn</th><th>Thiết bị</th><th>Thao tác</th></tr></thead>
+            <tbody>
+              <tr><td>hocvien@fastdocs.vn</td><td>Lý thuyết Đồ thị Olympic</td><td><span class="badge badge-ok">Trọn đời (NULL)</span></td><td class="tabular">1 / 2</td><td><button class="btn btn-secondary btn-sm" onclick="showToast('Đã làm mới phiên thiết bị')">Reset thiết bị</button></td></tr>
+              <tr><td>anh.olympic@edu.vn</td><td>Số học Đồng dư</td><td><span class="badge badge-info">Đến 22/04/2027</span></td><td class="tabular">2 / 2</td><td><button class="btn btn-secondary btn-sm" onclick="showToast('Đã làm mới phiên thiết bị')">Reset thiết bị</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MOBILE STICKY BUY BAR (only on screen-book-detail & <= 900px) -->
+  <div id="sticky-buy-bar" class="sticky-buy-bar">
+    <div>
+      <div style="font-size:11px; color:var(--store-muted);" id="sticky-plan-label">Gói Trọn đời</div>
+      <strong class="tabular" id="sticky-plan-price" style="font-size:17px; color:var(--store-primary);">299.000 đ</strong>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="navigate('screen-checkout')">Mua ngay VietQR</button>
+  </div>
+
+  <!-- ADMIN 2-STEP CONFIRM MODAL -->
+  <div id="admin-modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeOrderModal()">
+    <div class="modal-box">
+      <h3 id="modal-title" style="font-size:22px;">Xác nhận thao tác</h3>
+      <p id="modal-desc" style="color:var(--store-muted); font-size:14px; margin:10px 0 18px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-secondary btn-sm" onclick="closeOrderModal()">Hủy</button>
+        <button id="modal-confirm-btn" class="btn btn-primary btn-sm" onclick="confirmOrderModal()">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- DEV SCREEN SWITCHER (16/16 PAGES) -->
+  <div id="dev-switcher" class="dev-switcher">
+    <div class="dev-switcher-head" onclick="document.getElementById('dev-switcher').classList.toggle('open')">
+      <span>16/16 Trang · Kinetic Library</span>
+      <span id="dev-active-id" style="color:var(--store-primary);">screen-home</span>
+    </div>
+    <div class="dev-switcher-body">
+      <div class="dev-group-title">(store) — 7 trang</div>
+      <div class="dev-btn-grid">
+        <button class="dev-btn active" data-dev="screen-home" onclick="navigate('screen-home')">/</button>
+        <button class="dev-btn" data-dev="screen-books" onclick="navigate('screen-books')">/books</button>
+        <button class="dev-btn" data-dev="screen-book-detail" onclick="navigate('screen-book-detail')">/books/[slug]</button>
+        <button class="dev-btn" data-dev="screen-combos" onclick="navigate('screen-combos')">/combos</button>
+        <button class="dev-btn" data-dev="screen-combo-detail" onclick="navigate('screen-combo-detail')">/combos/[slug]</button>
+        <button class="dev-btn" data-dev="screen-library" onclick="navigate('screen-library')">/library</button>
+        <button class="dev-btn" data-dev="screen-legal" onclick="navigate('screen-legal')">/legal/[slug]</button>
+      </div>
+      <div class="dev-group-title">(checkout) — 3 trang</div>
+      <div class="dev-btn-grid">
+        <button class="dev-btn" data-dev="screen-login" onclick="navigate('screen-login')">/login</button>
+        <button class="dev-btn" data-dev="screen-register" onclick="navigate('screen-register')">/register</button>
+        <button class="dev-btn" data-dev="screen-checkout" onclick="navigate('screen-checkout')">/checkout/[id]</button>
+      </div>
+      <div class="dev-group-title">(reader) — 1 trang</div>
+      <div class="dev-btn-grid">
+        <button class="dev-btn" data-dev="screen-reader" onclick="navigate('screen-reader')">/read/[book]/[lesson]</button>
+      </div>
+      <div class="dev-group-title">admin — 5 trang</div>
+      <div class="dev-btn-grid">
+        <button class="dev-btn" data-dev="screen-admin-dashboard" onclick="navigate('screen-admin-dashboard')">/admin</button>
+        <button class="dev-btn" data-dev="screen-admin-orders" onclick="navigate('screen-admin-orders')">/admin/orders</button>
+        <button class="dev-btn" data-dev="screen-admin-books" onclick="navigate('screen-admin-books')">/admin/books</button>
+        <button class="dev-btn" data-dev="screen-admin-combos" onclick="navigate('screen-admin-combos')">/admin/combos</button>
+        <button class="dev-btn" data-dev="screen-admin-entitlements" onclick="navigate('screen-admin-entitlements')">/admin/entitlements</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROUTE_GROUPS = {
+      'screen-home': 'store', 'screen-books': 'store', 'screen-book-detail': 'store',
+      'screen-combos': 'store', 'screen-combo-detail': 'store', 'screen-library': 'store', 'screen-legal': 'store',
+      'screen-login': 'checkout', 'screen-register': 'checkout', 'screen-checkout': 'checkout',
+      'screen-reader': 'reader',
+      'screen-admin-dashboard': 'admin', 'screen-admin-orders': 'admin', 'screen-admin-books': 'admin',
+      'screen-admin-combos': 'admin', 'screen-admin-entitlements': 'admin'
+    };
+
+    const PAGE_TITLES = {
+      'screen-home': 'Sảnh triển lãm', 'screen-books': 'Tủ sách chuyên khảo',
+      'screen-book-detail': 'Chi tiết sách', 'screen-combos': 'Combo lộ trình',
+      'screen-combo-detail': 'Chi tiết Combo', 'screen-library': 'Tủ sách của tôi',
+      'screen-legal': 'Điều khoản & Chính sách'
+    };
+
+    function navigate(screenId) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+
+      document.body.setAttribute('data-route-group', ROUTE_GROUPS[screenId] || 'store');
+      document.body.classList.toggle('has-sticky-bar', screenId === 'screen-book-detail');
+
+      const mTitle = document.getElementById('mobile-page-title');
+      if (mTitle) mTitle.textContent = PAGE_TITLES[screenId] || 'FastDocs';
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === screenId);
+      });
+      document.querySelectorAll('[data-dev]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-dev') === screenId);
+      });
+      document.getElementById('dev-active-id').textContent = screenId;
+
+      const stickyBar = document.getElementById('sticky-buy-bar');
+      if (stickyBar) stickyBar.classList.toggle('active-bar', screenId === 'screen-book-detail');
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function toggleStoreTheme() {
+      const next = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.body.setAttribute('data-theme', next);
+      const lbl = document.getElementById('theme-label-rail');
+      if (lbl) lbl.textContent = next === 'dark' ? 'Tối' : 'Sáng';
+      renderW5();
+    }
+
+    function toggleMobileDrawer(open) {
+      document.getElementById('mobile-drawer-backdrop').classList.toggle('open', open);
+    }
+
+    function toggleReaderToc(open) {
+      document.getElementById('reader-toc-backdrop').classList.toggle('open', open);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // Books filtering (REV-006-02)
+    let activeSeriesFilter = 'all';
+    function openSeriesCatalog(series) {
+      filterBooksSeries(series);
+      navigate('screen-books');
+    }
+    function filterBooksSeries(series) {
+      activeSeriesFilter = series;
+      document.querySelectorAll('#books-series-tabs button').forEach(b => {
+        const isMatch = b.getAttribute('data-series-tab') === series;
+        b.className = isMatch ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+      });
+      applyBooksFilter();
+    }
+    function applyBooksFilter() {
+      const q = (document.getElementById('books-search-input')?.value || '').toLowerCase().trim();
+      const st = document.getElementById('books-status-filter')?.value || 'all';
+      let visible = 0;
+      document.querySelectorAll('#books-catalog-grid .book-card').forEach(card => {
+        const matchSeries = activeSeriesFilter === 'all' || card.dataset.series === activeSeriesFilter;
+        const matchStatus = st === 'all' || card.dataset.status === st;
+        const matchQuery = !q || (card.dataset.title || '').includes(q);
+        const show = matchSeries && matchStatus && matchQuery;
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
+      });
+      const empty = document.getElementById('books-empty-msg');
+      if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    // Library filtering
+    function filterLibrary(btn, type) {
+      document.querySelectorAll('#library-filter-tabs button').forEach(b => b.className = 'btn btn-secondary btn-sm');
+      btn.className = 'btn btn-primary btn-sm';
+      document.querySelectorAll('#library-books-grid article').forEach(card => {
+        card.style.display = (type === 'all' || card.dataset.planType === type) ? 'flex' : 'none';
+      });
+    }
+
+    // Legal 3 tabs
+    const LEGAL_DOCS = {
+      terms: '<h2>1. Điều khoản Sử dụng &amp; Bản quyền</h2><p style="color:var(--store-muted); margin:10px 0;">Mỗi tài khoản đọc được phép đăng nhập tối đa trên 2 thiết bị cá nhân. Nghiêm cấm sao chép hoặc chia sẻ công khai tài khoản.</p><p style="color:var(--store-muted); margin:0;">Hệ thống luôn bảo lưu vĩnh viễn thời hạn Trọn đời khi gia hạn hoặc mua Combo bổ sung.</p>',
+      privacy: '<h2>2. Chính sách Bảo mật Dữ liệu</h2><p style="color:var(--store-muted); margin:10px 0;">FastDocs chỉ lưu email, lịch sử đơn hàng và token thiết bị phục vụ cấp quyền đọc. Mọi nội dung trả phí được truyền qua kết nối mã hóa và Signed URL ngắn hạn.</p>',
+      refund: '<h2>3. Chính sách Hoàn tiền &amp; SLA VietQR</h2><p style="color:var(--store-muted); margin:10px 0;">Đối soát thủ công trong 5–15 phút từ 07:30–22:30 mỗi ngày. Hoàn tiền 100% nếu giao dịch chuyển khoản nhầm hoặc lỗi kỹ thuật không thể kích hoạt quyền đọc.</p>'
+    };
+    function switchLegalTab(btn, key) {
+      document.querySelectorAll('#legal-tabs button').forEach(b => b.className = 'btn btn-secondary btn-sm');
+      btn.className = 'btn btn-primary btn-sm';
+      document.getElementById('legal-content-box').innerHTML = LEGAL_DOCS[key] || LEGAL_DOCS.terms;
+    }
+
+    function selectBookPlan(btn, price, label) {
+      document.querySelectorAll('#plan-selector button').forEach(b => {
+        b.style.borderColor = 'var(--store-border)';
+        b.style.background = 'var(--store-surface)';
+      });
+      btn.style.borderColor = 'var(--store-primary)';
+      btn.style.background = 'var(--store-surface-alt)';
+      document.getElementById('selected-plan-price').textContent = price;
+      document.getElementById('selected-plan-label').textContent = label;
+      document.getElementById('sticky-plan-price').textContent = price;
+      document.getElementById('sticky-plan-label').textContent = 'Gói ' + label;
+    }
+
+    // Checkout live 24h countdown
+    let checkoutSeconds = 23 * 3600 + 59 * 60 + 42;
+    setInterval(() => {
+      if (checkoutSeconds > 0) checkoutSeconds--;
+      const h = String(Math.floor(checkoutSeconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((checkoutSeconds % 3600) / 60)).padStart(2, '0');
+      const s = String(checkoutSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('checkout-countdown');
+      if (el) el.textContent = 'Hết hạn sau: ' + h + ':' + m + ':' + s;
+    }, 1000);
+
+    function markTransferReported() {
+      const badge = document.getElementById('checkout-status-badge');
+      badge.className = 'badge badge-warn';
+      badge.textContent = 'Trạng thái: Đã báo chuyển khoản (Chờ admin duyệt)';
+      const btn = document.getElementById('btn-confirm-transfer');
+      btn.disabled = true;
+      btn.textContent = 'Đã ghi nhận báo chuyển khoản';
+      showToast('Đã gửi thông báo đến Admin (SLA 5–15 phút)');
+    }
+
+    // Reader controls & lesson switcher
+    const READER_LESSONS = [
+      {
+        title: '1.1. Bắt tay và Bậc chẵn — Định lý Euler',
+        body: '<p>Trong mọi đồ thị vô hướng hữu hạn <span class="math-inline">G = (V, E)</span>, tổng bậc tất cả các đỉnh luôn bằng hai lần số cạnh: <strong class="tabular">∑ deg(v) = 2|E|</strong>.</p><div class="reader-callout"><strong>Hệ quả Bổ đề Bắt tay:</strong> Số đỉnh bậc lẻ trong bất kỳ đồ thị nào luôn là một số chẵn.</div>'
+      },
+      {
+        title: '1.2. Chu trình Euler & Bảy cây cầu Königsberg',
+        body: '<p>Một đồ thị liên thông hữu hạn <span class="math-inline">G = (V, E)</span> có chu trình đi qua mỗi cạnh đúng một lần khi và chỉ khi mọi đỉnh thuộc <span class="math-inline">V</span> đều có bậc chẵn.</p><div class="reader-callout"><strong>Định lý 1.2 (Euler, 1736):</strong> Đồ thị vô hướng liên thông <span class="math-inline">G</span> là đồ thị Euler khi và chỉ khi <span class="math-inline">deg(v) ≡ 0 (mod 2)</span> với mọi <span class="math-inline">v ∈ V</span>.</div><p>Khi tiến vào một đỉnh trung gian, ta sử dụng 1 cạnh để đi vào và 1 cạnh khác để đi ra. Vì mỗi cạnh chỉ đi qua đúng 1 lần, số cạnh liên thuộc tại đỉnh đó bắt buộc chia hết cho 2.</p>'
+      }
+    ];
+    function loadReaderLesson(idx) {
+      const item = READER_LESSONS[idx] || READER_LESSONS[1];
+      document.getElementById('reader-lesson-title').textContent = item.title;
+      document.getElementById('reader-h1').textContent = item.title.replace(/^\d+\.\d+\.\s*/, '');
+      document.getElementById('reader-body-content').innerHTML = item.body;
+    }
+
+    let readerFontSize = 19;
+    function setReaderTheme(theme) {
+      document.getElementById('reader-shell').setAttribute('data-book-theme', theme);
+    }
+    function adjustReaderFont(delta) {
+      readerFontSize = Math.min(24, Math.max(15, readerFontSize + delta));
+      document.getElementById('reader-shell').style.setProperty('--reader-fs', readerFontSize + 'px');
+    }
+
+    // Admin filter, search & 2-step Confirm Modal (REV-006-06)
+    let activeAdminStatus = 'all';
+    function filterAdminOrders(btn, status) {
+      activeAdminStatus = status;
+      document.querySelectorAll('#admin-order-tabs button').forEach(b => b.className = 'btn btn-secondary btn-sm');
+      btn.className = 'btn btn-primary btn-sm';
+      applyAdminOrdersFilter();
+    }
+    function applyAdminOrdersFilter() {
+      const q = (document.getElementById('admin-orders-search')?.value || '').toLowerCase().trim();
+      document.querySelectorAll('#admin-orders-tbody tr, #admin-orders-mobile > .card').forEach(el => {
+        const matchStatus = activeAdminStatus === 'all' || el.dataset.status === activeAdminStatus;
+        const matchQuery = !q || (el.dataset.search || '').includes(q);
+        el.style.display = (matchStatus && matchQuery) ? '' : 'none';
+      });
+    }
+
+    let pendingModalOrder = null;
+    function openOrderModal(orderCode, action) {
+      pendingModalOrder = { orderCode, action };
+      document.getElementById('modal-title').textContent =
+        action === 'approve' ? 'Xác nhận Duyệt đơn ' + orderCode : 'Từ chối đơn ' + orderCode;
+      document.getElementById('modal-desc').textContent =
+        action === 'approve'
+          ? 'Hệ thống sẽ kích hoạt quyền đọc nguyên tử và gửi email xác nhận cho học viên.'
+          : 'Đơn sẽ chuyển sang trạng thái từ chối chưa nhận được tiền.';
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.className = action === 'approve' ? 'btn btn-primary btn-sm' : 'btn btn-danger btn-sm';
+      document.getElementById('admin-modal-backdrop').classList.add('open');
+    }
+    function closeOrderModal() {
+      document.getElementById('admin-modal-backdrop').classList.remove('open');
+      pendingModalOrder = null;
+    }
+    function confirmOrderModal() {
+      if (!pendingModalOrder) return;
+      const targets = document.querySelectorAll('[data-order="' + pendingModalOrder.orderCode + '"]');
+      targets.forEach(el => {
+        const badge = el.querySelector('.badge');
+        const actionCell = el.querySelector('.order-action-cell');
+        if (pendingModalOrder.action === 'approve') {
+          el.dataset.status = 'confirmed';
+          badge.className = 'badge badge-ok';
+          badge.textContent = 'Đã duyệt';
+          if (actionCell) actionCell.innerHTML = '<span style="font-size:12px; color:var(--store-muted);">Đã cấp quyền</span>';
+        } else {
+          el.dataset.status = 'rejected';
+          badge.className = 'badge badge-danger';
+          badge.textContent = 'Từ chối';
+          if (actionCell) actionCell.innerHTML = '<span style="font-size:12px; color:var(--store-danger);">Đã từ chối</span>';
+        }
+      });
+      showToast('Đã cập nhật đơn ' + pendingModalOrder.orderCode);
+      closeOrderModal();
+    }
+
+    // Interactive W5 Planar Wheel Graph 4-Coloring Lab (REV-006-05)
+    const W5_NODES = [
+      { id: 0, label: 'v₀', x: 200, y: 145 },
+      { id: 1, label: 'v₁', x: 200, y: 42 },
+      { id: 2, label: 'v₂', x: 298, y: 113 },
+      { id: 3, label: 'v₃', x: 260, y: 228 },
+      { id: 4, label: 'v₄', x: 140, y: 228 },
+      { id: 5, label: 'v₅', x: 102, y: 113 }
+    ];
+    const W5_EDGES = [
+      [0,1],[0,2],[0,3],[0,4],[0,5],
+      [1,2],[2,3],[3,4],[4,5],[5,1]
+    ];
+    let activeW5Color = '#0F766E';
+    let w5Colors = Array(6).fill(null);
+    let w5ThreeColorMode = false;
+
+    function toggleW5ThreeColorMode() {
+      w5ThreeColorMode = !w5ThreeColorMode;
+      const btn = document.getElementById('btn-w5-3color-mode');
+      const chip4 = document.getElementById('w5-chip-4');
+      btn.textContent = w5ThreeColorMode
+        ? 'Đang thử 3 màu (Màu 4 bị khóa — Bấm để mở lại)'
+        : 'Chế độ: 4 màu chuẩn (Bấm để thử 3 màu)';
+      chip4.classList.toggle('locked', w5ThreeColorMode);
+      if (w5ThreeColorMode) {
+        w5Colors = w5Colors.map(c => c === '#7C3AED' ? null : c);
+        if (activeW5Color === '#7C3AED') {
+          selectW5Color(document.querySelector('#w5-palette .color-chip'));
+        }
+      }
+      renderW5();
+    }
+
+    function selectW5Color(btn) {
+      if (btn.classList.contains('locked')) {
+        showToast('Đang ở chế độ Thử 3 màu — không thể chọn màu thứ 4');
+        return;
+      }
+      document.querySelectorAll('#w5-palette .color-chip').forEach(c => c.classList.remove('selected'));
+      btn.classList.add('selected');
+      activeW5Color = btn.dataset.color;
+    }
+
+    function renderW5() {
+      const edgesG = document.getElementById('w5-edges');
+      const nodesG = document.getElementById('w5-nodes');
+      if (!edgesG || !nodesG) return;
+
+      const isDark = document.body.getAttribute('data-theme') === 'dark';
+      const defaultFill = isDark ? '#162421' : '#FFFFFF';
+      const defaultStroke = isDark ? '#96ABA7' : '#0B1917';
+      const defaultText = isDark ? '#ECF5F3' : '#0B1917';
+
+      let conflictPairs = [];
+      edgesG.innerHTML = '';
+      W5_EDGES.forEach(([u, v]) => {
+        const nu = W5_NODES[u], nv = W5_NODES[v];
+        const isConflict = w5Colors[u] && w5Colors[v] && w5Colors[u] === w5Colors[v];
+        if (isConflict) conflictPairs.push(nu.label + '–' + nv.label);
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', nu.x); line.setAttribute('y1', nu.y);
+        line.setAttribute('x2', nv.x); line.setAttribute('y2', nv.y);
+        line.setAttribute('stroke', isConflict ? '#BE123C' : (isDark ? '#3B5650' : '#94A3B8'));
+        line.setAttribute('stroke-width', isConflict ? '4' : '2');
+        edgesG.appendChild(line);
+      });
+
+      nodesG.innerHTML = '';
+      W5_NODES.forEach(node => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.style.cursor = 'pointer';
+        g.onclick = () => {
+          w5Colors[node.id] = (w5Colors[node.id] === activeW5Color) ? null : activeW5Color;
+          renderW5();
+        };
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', node.x); circle.setAttribute('cy', node.y);
+        circle.setAttribute('r', node.id === 0 ? '22' : '19');
+        circle.setAttribute('fill', w5Colors[node.id] || defaultFill);
+        circle.setAttribute('stroke', defaultStroke);
+        circle.setAttribute('stroke-width', '2');
+
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', node.x); txt.setAttribute('y', node.y + 5);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', '13');
+        txt.setAttribute('font-weight', '700');
+        txt.setAttribute('fill', w5Colors[node.id] ? '#FFFFFF' : defaultText);
+        txt.textContent = node.label;
+
+        g.appendChild(circle); g.appendChild(txt);
+        nodesG.appendChild(g);
+      });
+
+      const coloredCount = w5Colors.filter(Boolean).length;
+      const statusEl = document.getElementById('w5-status');
+      if (conflictPairs.length > 0) {
+        statusEl.className = 'badge badge-danger';
+        statusEl.textContent = 'Xung đột ' + conflictPairs.length + ' cạnh (' + conflictPairs.join(', ') + ')';
+      } else if (coloredCount === 6) {
+        statusEl.className = 'badge badge-ok';
+        statusEl.textContent = 'Hoàn hảo! Hợp lệ 6/6 đỉnh với χ(W₅) = 4 màu.';
+      } else {
+        statusEl.className = 'badge badge-info';
+        statusEl.textContent = 'Đã tô: ' + coloredCount + '/6 đỉnh · Xung đột: 0';
+      }
+    }
+
+    function solveW5Demo() {
+      if (w5ThreeColorMode) toggleW5ThreeColorMode();
+      w5Colors = ['#7C3AED', '#0F766E', '#2563EB', '#0F766E', '#2563EB', '#D97706'];
+      renderW5();
+      document.getElementById('w5-hint-box').textContent = 'Đỉnh tâm v₀ dùng Tím; vành ngoài C₅ tô xen kẽ Ngọc – Cobalt – Ngọc – Cobalt – Hổ phách.';
+    }
+    function hintW5() {
+      document.getElementById('w5-hint-box').textContent = 'Gợi ý: Vì C₅ là chu trình lẻ 5 đỉnh nên cần 3 màu cho vành ngoài; đỉnh tâm v₀ nối với cả 5 đỉnh nên bắt buộc dùng màu thứ 4.';
+    }
+    function resetW5() {
+      w5Colors = Array(6).fill(null);
+      renderW5();
+      document.getElementById('w5-hint-box').textContent = '';
+    }
+
+    renderW5();
+  </script>
+</body>
+</html>

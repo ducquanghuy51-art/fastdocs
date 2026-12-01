@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "bookSlug": "ly-thuyet-do-thi-olympic",
+  "version": "1.0.0",
+  "title": "Lý thuyết Đồ thị ứng dụng trong Olympic",
+  "subtitle": "Từ bậc đỉnh, chu trình Euler đến định lý Hall và tô màu đồ thị",
+  "author": "Ban Biên Tập FastDocs",
+  "seriesSlug": "to-hop-va-ly-thuyet-do-thi",
+  "frontmatter": [
+    {
+      "slug": "loi-noi-dau",
+      "title": "Lời nói đầu & Lộ trình tự học",
+      "access": "free",
+      "durationMinutes": 5
+    }
+  ],
+  "chapters": [
+    {
+      "slug": "chuong-1-nhap-mon-va-euler",
+      "title": "Chương 1. Bậc đỉnh & Chu trình Euler",
+      "order": 1,
+      "lessons": [
+        {
+          "slug": "ch1-01-bac-dinh",
+          "title": "1.1. Bổ đề Bắt tay & Tính chẵn lẻ của bậc đỉnh",
+          "access": "free",
+          "durationMinutes": 15
+        },
+        {
+          "slug": "ch1-02-chu-trinh-euler",
+          "title": "1.2. Chu trình Euler & Bài toán Bảy cây cầu",
+          "access": "free",
+          "durationMinutes": 20,
+          "hasInteractive": true
+        }
+      ]
+    },
+    {
+      "slug": "chuong-2-do-thi-hai-phia",
+      "title": "Chương 2. Đồ thị hai phía & Định lý Hall",
+      "order": 2,
+      "lessons": [
+        {
+          "slug": "ch2-01-dinh-ly-hall",
+          "title": "2.1. Định lý hôn nhân Hall & Ghép cặp cực đại",
+          "access": "paid",
+          "durationMinutes": 25,
+          "hasInteractive": true
+        }
+      ]
+    }
+  ],
+  "backmatter": [
+    {
+      "slug": "phu-luc-ky-hieu",
+      "title": "Phụ lục ký hiệu & Thuật ngữ Đồ thị",
+      "access": "free",
+      "durationMinutes": 5
+    }
+  ],
+  "interactives": [
+    {
+      "id": "euler-butterfly",
+      "title": "Mô phỏng Chu trình Euler trên đồ thị cánh bướm",
+      "file": "euler.html",
+      "access": "free"
+    },
+    {
+      "id": "hall-matching",
+      "title": "Mô phỏng Ghép cặp Đồ thị hai phía (Hall)",
+      "file": "hall.html",
+      "access": "paid"
+    }
+  ]
+}

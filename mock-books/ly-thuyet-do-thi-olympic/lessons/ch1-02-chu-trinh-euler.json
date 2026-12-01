@@ -1,0 +1,24 @@
+{
+  "bookSlug": "ly-thuyet-do-thi-olympic",
+  "lessonSlug": "ch1-02-chu-trinh-euler",
+  "chapterTitle": "Chương 1. Bậc đỉnh & Chu trình Euler",
+  "title": "1.2. Chu trình Euler & Bài toán Bảy cây cầu",
+  "access": "free",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "body": "Một đồ thị liên thông có chu trình đi qua mỗi cạnh đúng một lần khi và chỉ khi mọi đỉnh đều có bậc chẵn."
+    },
+    {
+      "type": "theorem",
+      "title": "Định lý Euler (1736)",
+      "body": "Đồ thị liên thông G là đồ thị Euler khi và chỉ khi deg(v) chia hết cho 2 với mọi v thuộc V.",
+      "latex": "\\forall v \\in V,\\ \\deg(v) \\equiv 0 \\pmod 2"
+    },
+    {
+      "type": "interactive",
+      "title": "Thử nghiệm vẽ chu trình Euler trên đồ thị 5 đỉnh 6 cạnh",
+      "interactiveId": "euler-butterfly"
+    }
+  ]
+}

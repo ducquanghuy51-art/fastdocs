@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FastDocs — Style 3: Boutique Monograph (Dark-First)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --store-bg: #100F0D;
+      --store-surface: #1A1815;
+      --store-surface-subtle: #24211D;
+      --store-text: #F2ECE1;
+      --store-muted: #A69D8E;
+      --store-border: #2E2A24;
+      --store-accent: #D4A373;
+      --store-on-accent: #100F0D;
+      --store-secondary: #C85A48;
+      --spotlight: radial-gradient(circle at 50% 45%, rgba(212, 163, 115, 0.18), transparent 65%);
+      --font-serif: 'EB Garamond', Georgia, serif;
+      --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+    }
+    [data-store-theme="light"] {
+      --store-bg: #FBF8F3;
+      --store-surface: #FFFFFF;
+      --store-surface-subtle: #F1ECE3;
+      --store-text: #1C1917;
+      --store-muted: #57534E;
+      --store-border: #E4DDD0;
+      --store-accent: #8A5A2B;
+      --store-on-accent: #FFFDF9;
+      --store-secondary: #8A2A1F;
+      --spotlight: radial-gradient(circle at 50% 45%, rgba(138, 90, 43, 0.12), transparent 65%);
+    }
+    [data-book-theme="giay"] { --book-bg: #F7F2E6; --book-text: #2A231A; --book-line: #D8CCB0; --book-accent: #8A2A1F; }
+    [data-book-theme="sepia"] { --book-bg: #ECDCBC; --book-text: #33261A; --book-line: #C9AE80; --book-accent: #7A2418; }
+    [data-book-theme="dem"] { --book-bg: #17140F; --book-text: #DDD3C0; --book-line: #3D3527; --book-accent: #E08B72; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font-sans); background: #080706; color: var(--store-text); }
+    .demo-bar {
+      position: sticky; top: 0; z-index: 100; background: #181613; color: #F2ECE1; padding: 10px 16px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #2E2A24;
+    }
+    .demo-bar strong { color: #D4A373; }
+    .demo-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .demo-btn { background: #24211D; color: #E7DFD1; border: 1px solid #3D372E; border-radius: 3px; padding: 6px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+    .demo-btn.active { background: #D4A373; border-color: #D4A373; color: #100F0D; font-weight: 600; }
+
+    .viewport-wrap { display: flex; justify-content: center; padding: 20px 12px 48px; }
+    .viewport { width: 100%; max-width: 1240px; background: var(--store-bg); color: var(--store-text); border: 1px solid var(--store-border); min-height: 82vh; }
+    .viewport.mobile { max-width: 375px; }
+
+    header.noir-header {
+      height: 68px; border-bottom: 1px solid var(--store-border); display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+    }
+    .mobile header.noir-header { padding: 0 16px; }
+    .brand { font-family: var(--font-serif); font-size: 26px; font-weight: 500; color: var(--store-text); text-decoration: none; letter-spacing: .02em; }
+    .brand span { color: var(--store-accent); font-style: italic; }
+    .nav-links { display: flex; gap: 28px; font-size: 13px; color: var(--store-muted); letter-spacing: .04em; }
+    .mobile .nav-links { display: none; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+    .mobile .container { padding: 0 16px; }
+    .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .16em; color: var(--store-accent); font-weight: 600; }
+    .muted { color: var(--store-muted); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .btn-primary {
+      background: var(--store-accent); color: var(--store-on-accent); border: 1px solid var(--store-accent);
+      border-radius: 3px; padding: 12px 22px; font-size: 13px; font-weight: 600; letter-spacing: .04em; cursor: pointer; font-family: inherit; min-height: 44px;
+    }
+    .btn-secondary {
+      background: transparent; color: var(--store-text); border: 1px solid var(--store-border);
+      border-radius: 3px; padding: 12px 20px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; min-height: 44px;
+    }
+
+    /* SPOTLIGHT HERO */
+    .spotlight-hero {
+      padding: 56px 0 48px; text-align: center; background: var(--spotlight); border-bottom: 1px solid var(--store-border);
+    }
+    .spotlight-hero h1 { font-family: var(--font-serif); font-size: 54px; font-weight: 400; line-height: 1.1; max-width: 18ch; margin: 12px auto 18px; }
+    .mobile .spotlight-hero h1 { font-size: 32px; }
+
+    /* FEATURE HORIZONTAL BAND */
+    .feature-band {
+      display: grid; grid-template-columns: 280px 1fr; gap: 48px; align-items: center;
+      padding: 48px 0; border-bottom: 1px solid var(--store-border);
+    }
+    .mobile .feature-band { grid-template-columns: 1fr; gap: 24px; padding: 28px 0; }
+    .stage-3d { perspective: 900px; display: flex; justify-content: center; }
+    .hero-book-3d {
+      aspect-ratio: 17 / 24; width: 240px; border: 1px solid var(--store-accent); border-radius: 2px 5px 5px 2px;
+      background: linear-gradient(145deg, #241F19, #12100D); color: #F2ECE1; padding: 26px 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transform: rotateY(-12deg); transition: transform .35s ease;
+      box-shadow: 18px 24px 40px rgba(0,0,0,.45);
+    }
+    .hero-book-3d:hover { transform: rotateY(0deg); }
+
+    .shelf-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding: 36px 0 48px; }
+    .mobile .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .shelf-cover {
+      aspect-ratio: 17 / 24; width: 100%; border: 1px solid var(--store-border); border-radius: 3px;
+      background: var(--store-surface); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    .detail-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 36px; padding: 40px 0; }
+    .mobile .detail-grid { grid-template-columns: 1fr; }
+    .plan-box { background: var(--store-surface); border: 1px solid var(--store-border); border-radius: 4px; padding: 24px; }
+    .plan-option { border: 1px solid var(--store-border); border-radius: 3px; padding: 12px; display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .plan-option.selected { border-color: var(--store-accent); background: rgba(212, 163, 115, 0.08); }
+    .toc-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--store-border); font-size: 14px; }
+    .sticky-mobile-bar { display: none; position: sticky; bottom: 0; background: var(--store-surface); border-top: 1px solid var(--store-border); padding: 10px 16px; align-items: center; justify-content: space-between; }
+    .mobile .sticky-mobile-bar { display: flex; }
+
+    .reader-shell { background: var(--book-bg); color: var(--book-text); min-height: 75vh; }
+    .reader-toolbar { height: 52px; border-bottom: 1px solid var(--book-line); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 13px; }
+    .reader-body { max-width: 640px; margin: 0 auto; padding: 40px 20px; font-family: var(--font-serif); font-size: 20px; line-height: 1.65; }
+    .paywall-classic { border-top: 3px double var(--book-line); border-bottom: 3px double var(--book-line); padding: 24px 0; margin-top: 28px; font-family: var(--font-sans); font-size: 14px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+  
+    /* 16-PAGE EXTENSION STYLES (USES EACH STYLE'S --store-* TOKENS) */
+    .fd-page { padding: 40px 0 64px; }
+    .mobile .fd-page { padding: 24px 0 44px; }
+    .fd-title { font-family: var(--font-serif, var(--font-sans)); font-size: 36px; font-weight: 500; margin: 8px 0 12px; line-height: 1.18; }
+    .mobile .fd-title { font-size: 26px; }
+    .fd-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin-top: 20px; }
+    .mobile .fd-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .fd-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+    .mobile .fd-grid-3 { grid-template-columns: 1fr; gap: 14px; }
+    .fd-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+    .mobile .fd-grid-2 { grid-template-columns: 1fr; gap: 16px; }
+    .fd-card { background: var(--store-surface); border: 1px solid var(--store-border); padding: 20px; border-radius: var(--radius-card, 6px); }
+    .fd-tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--store-border); padding-bottom: 12px; margin-bottom: 20px; }
+    .fd-tab { background: transparent; border: 1px solid var(--store-border); color: var(--store-muted); padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; border-radius: var(--radius-btn, 4px); min-height: 40px; }
+    .fd-tab.active { background: var(--store-accent); border-color: var(--store-accent); color: var(--store-on-accent); }
+    .fd-input { width: 100%; padding: 10px 12px; border: 1px solid var(--store-border); background: var(--store-bg); color: var(--store-text); font-family: inherit; font-size: 14px; border-radius: var(--radius-btn, 4px); min-height: 44px; }
+    .fd-progress { height: 6px; background: var(--store-surface-subtle); overflow: hidden; margin: 10px 0; border-radius: 3px; }
+    .fd-progress > div { height: 100%; background: var(--store-accent); }
+    .fd-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 8px; border: 1px solid var(--store-border); background: var(--store-surface-subtle); }
+    .fd-auth-box { max-width: 440px; margin: 36px auto; background: var(--store-surface); border: 1px solid var(--store-border); padding: 28px; border-radius: var(--radius-card, 6px); }
+    .fd-footer { border-top: 1px solid var(--store-border); padding: 28px 0; font-size: 13px; color: var(--store-muted); }
+    .fd-footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: center; }
+    .fd-link { color: var(--store-text); text-decoration: underline; cursor: pointer; background: none; border: none; font: inherit; padding: 0; }
+    .demo-select { background: #1E2430; color: #FFF; border: 1px solid #3B475E; border-radius: 4px; padding: 6px 10px; font-size: 12px; font-family: inherit; max-width: 270px; }
+
+  </style>
+</head>
+<body>
+  <div class="demo-bar">
+    <div class="demo-group">
+      <strong>Style 3 · Boutique Monograph (Dark-First)</strong>
+
+      <select class="demo-select" id="page-select" onchange="showScreen(this.value)">
+        <optgroup label="1. Cửa hàng (7 trang)">
+          <option value="home">1. / (Trang chủ)</option>
+          <option value="books">2. /books (Danh mục sách)</option>
+          <option value="book-detail">3. /books/[slug] (Chi tiết sách)</option>
+          <option value="combos">4. /combos (Danh mục Combo)</option>
+          <option value="combo-detail">5. /combos/[slug] (Chi tiết Combo)</option>
+          <option value="library">6. /library (Tủ sách của tôi)</option>
+          <option value="legal">7. /legal/[slug] (Pháp lý &amp; Hỗ trợ)</option>
+        </optgroup>
+        <optgroup label="2. Auth &amp; Checkout (3 trang)">
+          <option value="login">8. /login (Đăng nhập 3 cách)</option>
+          <option value="register">9. /register (Đăng ký)</option>
+          <option value="checkout">10. /checkout/[orderId] (VietQR)</option>
+        </optgroup>
+        <optgroup label="3. Phòng đọc (1 trang)">
+          <option value="reader">11. /read/[book]/[lesson] (co-dien)</option>
+        </optgroup>
+        <optgroup label="4. Quản trị /admin (5 trang)">
+          <option value="admin-dashboard">12. /admin (Tổng quan)</option>
+          <option value="admin-orders">13. /admin/orders (Duyệt đơn Mobile)</option>
+          <option value="admin-books">14. /admin/books (Sách &amp; Manifest)</option>
+          <option value="admin-combos">15. /admin/combos (Quản lý Combo)</option>
+          <option value="admin-entitlements">16. /admin/entitlements (Quyền học viên)</option>
+        </optgroup>
+      </select>
+      <button class="demo-btn" onclick="stepScreen(-1)">←</button>
+      <button class="demo-btn" onclick="stepScreen(1)">→</button>
+
+    </div>
+    <div class="demo-group">
+      <button class="demo-btn" id="btn-theme" onclick="toggleStoreTheme()">Store: Tối Espresso</button>
+      <button class="demo-btn" id="btn-vp" onclick="toggleViewport()">Khung: Desktop</button>
+    </div>
+  </div>
+
+  <div class="viewport-wrap">
+    <div class="viewport" id="vp" data-store-theme="dark">
+      <header class="noir-header">
+        <a href="#" class="brand" onclick="return false">Fast<span>Docs</span></a>
+        <nav class="nav-links"><span style="cursor:pointer" onclick="showScreen('books')">Tuyển tập</span><span style="cursor:pointer" onclick="showScreen('combos')">Combo</span><span style="cursor:pointer" onclick="showScreen('library')">Tủ sách</span></nav>
+        <div style="display:flex;gap:8px">
+          <button class="btn-secondary" style="min-height:36px;padding:6px 12px" onclick="toggleStoreTheme()">☀ / 🌙</button>
+          <button class="btn-secondary" style="min-height:36px;padding:6px 12px" onclick="showScreen('login')">Tài khoản</button>
+        </div>
+      </header>
+
+      <div class="screen active" id="screen-home">
+        <div class="spotlight-hero">
+          <div class="container">
+            <div class="kicker">ẤN PHẨM CHUYÊN KHẢO OLYMPIC &amp; STEM</div>
+            <h1>Đọc sâu như sách in, <em>tinh gọn</em> trên mọi màn hình.</h1>
+            <p class="muted" style="max-width:56ch;margin:0 auto 24px;line-height:1.6">Mỗi cuốn sách là một chuyên khảo hoàn chỉnh với gợi ý 2 tầng và mô phỏng trực quan. Đọc thử miễn phí Chương 1.</p>
+            <button class="btn-primary" onclick="showScreen('book-detail')">Khám phá ấn phẩm số 01</button>
+          </div>
+        </div>
+
+        <div class="container">
+          <div class="feature-band">
+            <div class="stage-3d">
+              <div class="hero-book-3d">
+                <span class="kicker">SERIES 01</span>
+                <div style="font-family:var(--font-serif);font-size:23px;line-height:1.18">Lý thuyết Đồ thị ứng dụng trong Olympic</div>
+                <span style="font-size:11px;opacity:.75;border-top:1px solid rgba(212,163,115,.3);padding-top:8px">Ấn bản 1.0.0 · 8 chương</span>
+              </div>
+            </div>
+            <div>
+              <div class="kicker">ĐANG MỞ BÁN · HSG / VMO</div>
+              <h2 style="font-family:var(--font-serif);font-size:34px;font-weight:400;margin:8px 0 12px">Lý thuyết Đồ thị ứng dụng trong Olympic</h2>
+              <p class="muted" style="line-height:1.65;max-width:58ch">16 bài lý thuyết chuẩn 8 phần khám phá tư duy, 66 bài tập phân tầng, 8 bảng chiến thuật và 3 mô phỏng tương tác (Euler, Hall, Tô màu).</p>
+              <div style="display:flex;gap:12px;margin-top:20px;align-items:center;flex-wrap:wrap">
+                <button class="btn-primary" onclick="showScreen('book-detail')">Từ 99.000 đ — Chọn gói</button>
+                <button class="btn-secondary" onclick="showScreen('reader')">Đọc thử Chương 1</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="shelf-grid">
+            <div>
+              <div class="shelf-cover"><span class="kicker">01</span><strong style="font-family:var(--font-serif);font-size:19px;font-weight:400">Lý thuyết Đồ thị Olympic</strong><span class="num" style="color:var(--store-accent)">Từ 99.000 đ</span></div>
+            </div>
+            <div>
+              <div class="shelf-cover"><span class="kicker">SẮP RA MẮT</span><strong style="font-family:var(--font-serif);font-size:19px;font-weight:400">Bất biến &amp; Đơn biến</strong><span class="muted" style="font-size:12px">Series 01</span></div>
+            </div>
+            <div>
+              <div class="shelf-cover"><span class="kicker">SẮP RA MẮT</span><strong style="font-family:var(--font-serif);font-size:19px;font-weight:400">Hàng điểm Điều hòa</strong><span class="muted" style="font-size:12px">Series 02</span></div>
+            </div>
+            <div>
+              <div class="shelf-cover"><span class="kicker">SẮP RA MẮT</span><strong style="font-family:var(--font-serif);font-size:19px;font-weight:400">Cấp số nguyên &amp; LTE</strong><span class="muted" style="font-size:12px">Series 03</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="screen-book-detail">
+        <div class="container">
+          <div class="detail-grid">
+            <div>
+              <div class="kicker">TOÁN · OLYMPIC THPT</div>
+              <h1 style="font-family:var(--font-serif);font-size:38px;font-weight:400;margin:8px 0 14px">Lý thuyết Đồ thị ứng dụng trong Olympic</h1>
+              <button class="btn-secondary" style="margin-bottom:20px" onclick="showScreen('reader')">Đọc thử Chương 1 miễn phí</button>
+              <div class="toc-row"><span>Phần mở đầu</span><strong style="color:var(--store-accent)">Đọc thử</strong></div>
+              <div class="toc-row"><span>Chương I · Đường đi Euler</span><strong style="color:var(--store-accent)">Đọc thử</strong></div>
+              <div class="toc-row"><span>Chương II · Chu trình Hamilton</span><span class="muted">Khóa</span></div>
+            </div>
+            <div class="plan-box">
+              <div class="kicker" style="margin-bottom:12px">GÓI THỜI HẠN</div>
+              <div class="plan-option"><span>30 ngày</span><strong class="num">99.000 đ</strong></div>
+              <div class="plan-option selected"><span>90 ngày</span><strong class="num">179.000 đ</strong></div>
+              <div class="plan-option"><span>Trọn đời</span><strong class="num">390.000 đ</strong></div>
+              <button class="btn-primary" style="width:100%;margin-top:8px" onclick="showScreen('checkout')">Mua ngay</button>
+            </div>
+          </div>
+        </div>
+        <div class="sticky-mobile-bar">
+          <div><small class="muted">90 ngày</small><br/><strong class="num">179.000 đ</strong></div>
+          <div style="display:flex;gap:8px"><button class="btn-secondary" onclick="showScreen('reader')">Đọc thử</button><button class="btn-primary" onclick="showScreen('checkout')">Mua ngay</button></div>
+        </div>
+      </div>
+
+      <div class="screen" id="screen-checkout">
+        <div class="container" style="padding-top:40px;padding-bottom:40px">
+          <div class="detail-grid" style="padding:0">
+            <div class="plan-box" style="text-align:center">
+              <div class="kicker">VIETQR</div>
+              <div style="width:180px;height:180px;background:#FFF;color:#111;margin:14px auto;display:grid;place-items:center;font-size:12px">MÃ QR<br/>179.000 đ<br/>FD7A9M2K</div>
+              <button class="btn-secondary">Tải ảnh mã QR</button>
+            </div>
+            <div class="plan-box">
+              <div class="kicker">ĐƠN HÀNG #FD7A9M2K</div>
+              <div class="toc-row"><span>Số tiền</span><strong class="num">179.000 đ</strong></div>
+              <div class="toc-row"><span>Nội dung</span><strong class="num">FD7A9M2K</strong></div>
+              <button class="btn-primary" style="width:100%;margin-top:16px">Tôi đã chuyển khoản</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="screen-reader">
+        <div class="reader-shell" id="reader-shell" data-book-theme="giay">
+          <div class="reader-toolbar">
+            <span>← Tủ sách · Chương II</span>
+            <div style="display:flex;gap:6px">
+              <button class="demo-btn" onclick="setBookTheme('giay')">Giấy</button>
+              <button class="demo-btn" onclick="setBookTheme('sepia')">Sepia</button>
+              <button class="demo-btn" onclick="setBookTheme('dem')">Đêm</button>
+            </div>
+          </div>
+          <div class="reader-body">
+            <div class="kicker" style="color:var(--book-accent)">CHƯƠNG II · ĐỊNH LÝ DIRAC</div>
+            <h1 style="font-family:var(--font-serif);font-weight:400">Điều kiện đủ cho chu trình Hamilton</h1>
+            <p>Khác với tiêu chuẩn chẵn lẻ địa phương của Euler, sự tồn tại của chu trình Hamilton đòi hỏi mật độ cạnh đủ lớn.</p>
+            <div class="paywall-classic">
+              <div class="kicker" style="color:var(--book-accent)">NỘI DUNG TRẢ PHÍ</div>
+              <h2 style="font-family:var(--font-serif);font-weight:400">Mở khóa trọn vẹn 8 chương &amp; 66 bài tập</h2>
+              <button class="btn-primary" onclick="showScreen('book-detail')">Mở khóa từ 99.000 đ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="screen-admin-orders">
+        <div class="container" style="padding-top:36px">
+          <div class="plan-box" style="max-width:480px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong class="num">#FD7A9M2K</strong><span style="color:var(--store-accent);font-size:12px">Đã báo CK</span></div>
+            <div class="num" style="font-weight:600">179.000 đ · Lý thuyết Đồ thị (90 ngày)</div>
+            <div class="muted" style="font-size:13px;margin:8px 0 14px">minh.nguyen@gmail.com · "Me Nguyen Thi B chuyen ho"</div>
+            <div style="display:flex;gap:8px"><button class="btn-primary" style="flex:1">Xác nhận</button><button class="btn-secondary">Từ chối</button></div>
+          </div>
+        </div>
+      </div>
+    
+      <!-- 2. /books -->
+      <div class="screen" id="screen-books">
+        <div class="container fd-page">
+          <div class="kicker">DANH MỤC SÁCH LẺ</div>
+          <h1 class="fd-title">Tất cả chuyên khảo &amp; lộ trình phát hành</h1>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 8px">
+            <button class="fd-tab active" onclick="filterBooks('all', this)">Tất cả (4)</button>
+            <button class="fd-tab" onclick="filterBooks('toan', this)">Toán Olympic</button>
+            <button class="fd-tab" onclick="filterBooks('ly', this)">Vật lý (Sắp có)</button>
+            <input class="fd-input" style="max-width:260px" placeholder="Tìm tên sách..." oninput="searchBooksInput(this.value)" />
+          </div>
+          <div class="fd-grid-4" id="books-catalog-grid">
+            <div class="fd-card book-filter-item" data-subj="toan" data-name="ly thuyet do thi olympic" onclick="showScreen('book-detail')" style="cursor:pointer">
+              <div style="aspect-ratio:17/24;background:#1E3A8A;color:#FFF;padding:14px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:12px">
+                <small>SERIES 01</small><strong style="font-family:var(--font-serif);font-size:18px;font-weight:400">Lý thuyết Đồ thị Olympic</strong><small>v1.0.0</small>
+              </div>
+              <div style="font-weight:700;font-size:15px">Lý thuyết Đồ thị ứng dụng trong Olympic</div>
+              <div class="muted" style="font-size:12px;margin:4px 0">8 chương · 66 bài tập</div>
+              <strong class="num" style="color:var(--store-accent)">Từ 99.000 đ</strong>
+            </div>
+            <div class="fd-card book-filter-item" data-subj="toan" data-name="bat bien don bien thuat toan">
+              <div style="aspect-ratio:17/24;background:#334155;color:#FFF;padding:14px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:12px">
+                <small>SẮP RA MẮT</small><strong style="font-family:var(--font-serif);font-size:18px;font-weight:400">Bất biến &amp; Đơn biến</strong><small>Series 01</small>
+              </div>
+              <div style="font-weight:700;font-size:15px">Bất biến, Đơn biến &amp; Thuật toán</div>
+              <div class="muted" style="font-size:12px;margin-top:4px">Dự kiến phát hành</div>
+            </div>
+            <div class="fd-card book-filter-item" data-subj="toan" data-name="hang diem dieu hoa cuc doi cuc">
+              <div style="aspect-ratio:17/24;background:#7C2D12;color:#FFF;padding:14px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:12px">
+                <small>SẮP RA MẮT</small><strong style="font-family:var(--font-serif);font-size:18px;font-weight:400">Hàng điểm Điều hòa</strong><small>Series 02</small>
+              </div>
+              <div style="font-weight:700;font-size:15px">Hàng điểm Điều hòa &amp; Cực đối cực</div>
+              <div class="muted" style="font-size:12px;margin-top:4px">Dự kiến phát hành</div>
+            </div>
+            <div class="fd-card book-filter-item" data-subj="ly" data-name="co hoc nhiet dong luc hoc vat ly">
+              <div style="aspect-ratio:17/24;background:#065F46;color:#FFF;padding:14px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:12px">
+                <small>SẮP RA MẮT</small><strong style="font-family:var(--font-serif);font-size:18px;font-weight:400">Vật lý Nhiệt &amp; Khí lý tưởng</strong><small>THPT</small>
+              </div>
+              <div style="font-weight:700;font-size:15px">Vật lý Nhiệt &amp; Khí lý tưởng 12</div>
+              <div class="muted" style="font-size:12px;margin-top:4px">Dự kiến phát hành</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. /combos -->
+      <div class="screen" id="screen-combos">
+        <div class="container fd-page">
+          <div class="kicker">COMBO CỐ ĐỊNH · TIẾT KIỆM 25%</div>
+          <h1 class="fd-title">Các gói Combo theo Bộ sách</h1>
+          <div class="fd-grid-2">
+            <div class="fd-card" onclick="showScreen('combo-detail')" style="cursor:pointer">
+              <span class="fd-badge">Tiết kiệm 25% · 3 cuốn</span>
+              <h2 style="font-family:var(--font-serif,var(--font-sans));font-size:26px;margin:10px 0 8px">Combo Series 01: Tổ hợp &amp; Đồ thị Olympic</h2>
+              <p class="muted" style="font-size:14px;line-height:1.55">Gồm: Lý thuyết Đồ thị, Bất biến &amp; Đơn biến, Phương pháp Xác suất. Cộng dồn thời hạn nếu đã mua lẻ.</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+                <strong class="num" style="font-size:18px;color:var(--store-accent)">Từ 220.000 đ</strong>
+                <button class="btn-secondary">Xem chi tiết Combo →</button>
+              </div>
+            </div>
+            <div class="fd-card">
+              <span class="fd-badge">Sắp mở bán · 3 cuốn</span>
+              <h2 style="font-family:var(--font-serif,var(--font-sans));font-size:26px;margin:10px 0 8px">Combo Series 02: Hình học Phẳng &amp; Xạ ảnh</h2>
+              <p class="muted" style="font-size:14px;line-height:1.55">Gồm: Hàng điểm Điều hòa, Phép nghịch đảo &amp; Tâm đẳng phương, Tuyển tập 100 cấu hình kinh điển.</p>
+              <div class="muted" style="font-size:13px;margin-top:16px">Mở bán khi hoàn thiện Series 02</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. /combos/[slug] -->
+      <div class="screen" id="screen-combo-detail">
+        <div class="container fd-page">
+          <div class="detail-grid">
+            <div>
+              <div class="kicker">COMBO SERIES 01 · TIẾT KIỆM 25%</div>
+              <h1 class="fd-title">Combo Tổ hợp &amp; Lý thuyết Đồ thị (3 cuốn)</h1>
+              <p class="muted" style="line-height:1.6">Mua 1 lần mở khóa toàn bộ các cuốn có trong gói. Nếu bạn đã mua lẻ 1 cuốn trước đó, hệ thống tự động cộng dồn ngày và bảo toàn Trọn đời.</p>
+              <div class="fd-card" style="margin-top:20px">
+                <div class="kicker" style="margin-bottom:10px">SÁCH BAO GỒM TRONG COMBO</div>
+                <div class="toc-row"><span>01. Lý thuyết Đồ thị ứng dụng trong Olympic</span><strong>Đang mở bán</strong></div>
+                <div class="toc-row"><span>02. Bất biến, Đơn biến &amp; Thuật toán</span><span class="muted">Sắp ra mắt</span></div>
+                <div class="toc-row"><span>03. Phương pháp Xác suất &amp; Đếm hai cách</span><span class="muted">Sắp ra mắt</span></div>
+              </div>
+            </div>
+            <div class="fd-card">
+              <div class="kicker" style="color:var(--store-accent);margin-bottom:12px">CHỌN GÓI COMBO</div>
+              <div class="toc-row"><span>90 ngày</span><strong class="num">220.000 đ</strong></div>
+              <div class="toc-row"><span>1 năm (365 ngày)</span><strong class="num">420.000 đ</strong></div>
+              <div class="toc-row"><span>Sở hữu trọn đời</span><strong class="num">790.000 đ</strong></div>
+              <button class="btn-primary" style="width:100%;margin-top:16px" onclick="showScreen('checkout')">Mua ngay Combo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. /library -->
+      <div class="screen" id="screen-library">
+        <div class="container fd-page">
+          <div class="kicker">TỦ SÁCH CỦA TÔI</div>
+          <h1 class="fd-title">Xin chào, minh.nguyen@gmail.com</h1>
+          <div class="fd-tabs">
+            <button class="fd-tab active" onclick="switchLibTab('books', this)">Sách của tôi (3)</button>
+            <button class="fd-tab" onclick="switchLibTab('orders', this)">Lịch sử đơn hàng (2)</button>
+            <button class="fd-tab" onclick="switchLibTab('devices', this)">Thiết bị (2/2)</button>
+          </div>
+          <div id="lib-tab-books" class="fd-grid-3">
+            <div class="fd-card">
+              <span class="fd-badge">Còn 42 ngày</span>
+              <h3 style="margin:10px 0 4px">Lý thuyết Đồ thị Olympic</h3>
+              <div class="muted num" style="font-size:12px">Tiến độ: 65% · Chương IV</div>
+              <div class="fd-progress"><div style="width:65%"></div></div>
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn-primary" style="flex:1" onclick="showScreen('reader')">Đọc tiếp</button>
+                <button class="btn-secondary" onclick="showScreen('book-detail')">Gia hạn</button>
+              </div>
+            </div>
+            <div class="fd-card">
+              <span class="fd-badge" style="color:#9A5B13">Sắp hết hạn · Còn 4 ngày</span>
+              <h3 style="margin:10px 0 4px">Bất biến &amp; Đơn biến</h3>
+              <div class="muted num" style="font-size:12px">Tiến độ: 30% · Chương II</div>
+              <div class="fd-progress"><div style="width:30%"></div></div>
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn-secondary" style="flex:1" onclick="showScreen('reader')">Đọc tiếp</button>
+                <button class="btn-primary" onclick="showScreen('book-detail')">Gia hạn ngay</button>
+              </div>
+            </div>
+            <div class="fd-card">
+              <span class="fd-badge" style="color:#B91C1C">Đã hết hạn</span>
+              <h3 style="margin:10px 0 4px">Hàng điểm Điều hòa</h3>
+              <div class="muted num" style="font-size:12px">Đã đọc 80% · Giữ nguyên tiến độ</div>
+              <div class="fd-progress"><div style="width:80%"></div></div>
+              <button class="btn-primary" style="width:100%;margin-top:12px" onclick="showScreen('book-detail')">Gia hạn để đọc tiếp</button>
+            </div>
+          </div>
+          <div id="lib-tab-orders" style="display:none">
+            <div class="fd-card">
+              <div class="toc-row"><span><strong class="mono">#FD7A9M2K</strong> · Lý thuyết Đồ thị (90 ngày)</span><span class="num">179.000 đ · <strong>Đã duyệt</strong></span></div>
+              <div class="toc-row"><span><strong class="mono">#FD4C2P8N</strong> · Combo Series 01 (90 ngày)</span><span class="num">220.000 đ · <span class="muted">Đã hết hạn 24h</span></span></div>
+            </div>
+          </div>
+          <div id="lib-tab-devices" style="display:none">
+            <div class="fd-card" style="max-width:560px">
+              <div class="muted" style="font-size:13px;margin-bottom:12px">Tài khoản học viên cho phép tối đa <strong>2 thiết bị</strong> đồng thời (Admin: 5 thiết bị).</div>
+              <div class="toc-row"><span>Chrome · Windows (Thiết bị này)</span><span class="fd-badge">Đang hoạt động</span></div>
+              <div class="toc-row" id="dev-old-row"><span>Safari · iPhone (Hoạt động 2 giờ trước)</span><button class="btn-secondary" style="min-height:34px;padding:4px 10px;font-size:12px" onclick="document.getElementById('dev-old-row').innerHTML='<span class=muted>Đã đăng xuất thiết bị Safari · iPhone</span>'">Đăng xuất</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. /legal/[slug] -->
+      <div class="screen" id="screen-legal">
+        <div class="container fd-page">
+          <div class="kicker">THÔNG TIN PHÁP LÝ &amp; HỖ TRỢ</div>
+          <h1 class="fd-title">Điều khoản, Thanh toán &amp; Bảo mật FastDocs</h1>
+          <div class="fd-tabs">
+            <button class="fd-tab active" onclick="switchLegal('terms', this)">Điều khoản &amp; Bản quyền</button>
+            <button class="fd-tab" onclick="switchLegal('payment', this)">Thanh toán &amp; Hoàn tiền</button>
+            <button class="fd-tab" onclick="switchLegal('privacy', this)">Bảo mật thông tin</button>
+          </div>
+          <div class="fd-card" style="max-width:740px;line-height:1.7;font-size:15px" id="legal-content">
+            <strong>Điều khoản sử dụng &amp; Bản quyền:</strong> Tài khoản FastDocs chỉ phục vụ mục đích học tập cá nhân (tối đa 2 thiết bị đồng thời). Nghiêm cấm chia sẻ tài khoản, sao chép hoặc phát tán nội dung bài khóa dưới mọi hình thức. Kênh hỗ trợ chính thức: Zalo &amp; Fanpage Facebook FastDocs.
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. /login -->
+      <div class="screen" id="screen-login">
+        <div class="container fd-page">
+          <div class="fd-auth-box">
+            <div class="kicker">ĐĂNG NHẬP FASTDOCS</div>
+            <h1 class="fd-title" style="font-size:30px">Chào mừng quay lại</h1>
+            <button class="btn-secondary" style="width:100%;margin-bottom:14px">Tiếp tục với Google</button>
+            <div class="muted" style="text-align:center;font-size:12px;margin-bottom:14px">— hoặc dùng Email —</div>
+            <div style="display:grid;gap:10px">
+              <input class="fd-input" placeholder="Email của bạn..." />
+              <input class="fd-input" type="password" placeholder="Mật khẩu (hoặc bỏ trống để nhận Magic Link)" />
+              <button class="btn-primary" style="width:100%" onclick="showScreen('library')">Đăng nhập</button>
+              <button class="btn-secondary" style="width:100%">Gửi mã OTP / Magic Link qua Email</button>
+            </div>
+            <div class="muted" style="font-size:13px;margin-top:14px;text-align:center">Chưa có tài khoản? <button class="fd-link" onclick="showScreen('register')">Đăng ký ngay</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. /register -->
+      <div class="screen" id="screen-register">
+        <div class="container fd-page">
+          <div class="fd-auth-box">
+            <div class="kicker">TẠO TÀI KHOẢN MỚI</div>
+            <h1 class="fd-title" style="font-size:30px">Đăng ký học viên FastDocs</h1>
+            <div style="display:grid;gap:10px">
+              <input class="fd-input" placeholder="Họ và tên..." />
+              <input class="fd-input" placeholder="Email..." />
+              <input class="fd-input" type="password" placeholder="Mật khẩu tối thiểu 8 ký tự..." />
+              <button class="btn-primary" style="width:100%" onclick="showScreen('library')">Tạo tài khoản</button>
+            </div>
+            <div class="muted" style="font-size:13px;margin-top:14px;text-align:center">Đã có tài khoản? <button class="fd-link" onclick="showScreen('login')">Đăng nhập</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12. /admin (Dashboard) -->
+      <div class="screen" id="screen-admin-dashboard">
+        <div class="container fd-page">
+          <div class="kicker">QUẢN TRỊ VIÊN · TỔNG QUAN</div>
+          <h1 class="fd-title">Bảng điều hành FastDocs</h1>
+          <div class="fd-grid-3">
+            <div class="fd-card"><div class="muted" style="font-size:12px">ĐƠN CHỜ DUYỆT</div><div class="num" style="font-size:32px;font-weight:700;color:var(--store-accent)">03</div></div>
+            <div class="fd-card"><div class="muted" style="font-size:12px">QUYỀN ĐANG CÒN HẠN</div><div class="num" style="font-size:32px;font-weight:700">128</div></div>
+            <div class="fd-card"><div class="muted" style="font-size:12px">DOANH THU THÁNG</div><div class="num" style="font-size:32px;font-weight:700">18.450.000 đ</div></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px">
+            <button class="btn-primary" onclick="showScreen('admin-orders')">1. Duyệt đơn hàng (3)</button>
+            <button class="btn-secondary" onclick="showScreen('admin-books')">2. Quản lý Sách</button>
+            <button class="btn-secondary" onclick="showScreen('admin-combos')">3. Quản lý Combo</button>
+            <button class="btn-secondary" onclick="showScreen('admin-entitlements')">4. Cấp / Gia hạn quyền tay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14. /admin/books -->
+      <div class="screen" id="screen-admin-books">
+        <div class="container fd-page">
+          <div class="kicker">QUẢN TRỊ · SÁCH &amp; MANIFEST</div>
+          <h1 class="fd-title">Quản lý Sách lẻ</h1>
+          <div class="fd-card">
+            <div class="toc-row">
+              <span><strong>Lý thuyết Đồ thị ứng dụng trong Olympic</strong> <span class="fd-badge">published</span> <small class="muted">v1.0.0</small></span>
+              <button class="btn-secondary" style="min-height:36px;padding:6px 12px" onclick="this.textContent='Đã đồng bộ manifest ✓'">Đồng bộ manifest.json</button>
+            </div>
+            <div class="toc-row">
+              <span><strong>Bất biến, Đơn biến &amp; Thuật toán</strong> <span class="fd-badge">coming_soon</span></span>
+              <button class="btn-secondary" style="min-height:36px;padding:6px 12px">Chỉnh sửa &amp; Gói giá</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 15. /admin/combos -->
+      <div class="screen" id="screen-admin-combos">
+        <div class="container fd-page">
+          <div class="kicker">QUẢN TRỊ · COMBO CỐ ĐỊNH</div>
+          <h1 class="fd-title">Quản lý Combo</h1>
+          <div class="fd-card">
+            <div class="toc-row"><span><strong>Combo Series 01: Tổ hợp &amp; Đồ thị (3 cuốn)</strong> <span class="fd-badge">published</span></span><button class="btn-secondary" style="min-height:36px;padding:6px 12px">Sửa sách &amp; giá</button></div>
+            <div class="toc-row"><span><strong>Combo Series 02: Hình học Phẳng (3 cuốn)</strong> <span class="fd-badge">coming_soon</span></span><button class="btn-secondary" style="min-height:36px;padding:6px 12px">Sửa sách &amp; giá</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 16. /admin/entitlements -->
+      <div class="screen" id="screen-admin-entitlements">
+        <div class="container fd-page">
+          <div class="kicker">QUẢN TRỊ · CẤP &amp; THU HỒI QUYỀN</div>
+          <h1 class="fd-title">Tra cứu Quyền đọc Học viên</h1>
+          <div style="display:flex;gap:10px;max-width:520px;margin-bottom:20px">
+            <input class="fd-input" value="minh.nguyen@gmail.com" />
+            <button class="btn-primary">Tra cứu</button>
+          </div>
+          <div class="fd-card" style="max-width:680px">
+            <div style="font-weight:700;margin-bottom:8px">Lý thuyết Đồ thị Olympic · <span id="adm-ent-status">Còn 42 ngày</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button class="btn-secondary" onclick="document.getElementById('adm-ent-status').textContent='Đã cộng +30 ngày (Còn 72 ngày)'">+30 ngày</button>
+              <button class="btn-primary" onclick="document.getElementById('adm-ent-status').textContent='Đã nâng Trọn đời (Lifetime)'">Nâng Trọn đời</button>
+              <button class="btn-secondary" onclick="document.getElementById('adm-ent-status').textContent='Đã thu hồi quyền'">Thu hồi quyền</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="fd-footer">
+        <div class="container fd-footer-row">
+          <span>© 2026 FastDocs · Hỗ trợ: Zalo &amp; Fanpage Facebook</span>
+          <div style="display:flex;gap:16px">
+            <button class="fd-link" onclick="showScreen('legal')">Điều khoản &amp; Hoàn tiền</button>
+            <button class="fd-link" onclick="showScreen('admin-dashboard')">Vào /admin</button>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    function showScreen(name, btn) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      if (btn) {
+        document.querySelectorAll('.demo-bar .demo-group:first-child .demo-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+    function toggleStoreTheme() {
+      const vp = document.getElementById('vp');
+      const next = vp.getAttribute('data-store-theme') === 'dark' ? 'light' : 'dark';
+      vp.setAttribute('data-store-theme', next);
+      document.getElementById('btn-theme').textContent = 'Store: ' + (next === 'dark' ? 'Tối Espresso' : 'Sáng ấm');
+    }
+    function toggleViewport() {
+      const vp = document.getElementById('vp');
+      vp.classList.toggle('mobile');
+      document.getElementById('btn-vp').textContent = 'Khung: ' + (vp.classList.contains('mobile') ? 'Mobile 375px' : 'Desktop');
+    }
+    function setBookTheme(t) { document.getElementById('reader-shell').setAttribute('data-book-theme', t); }
+  
+    const PAGE_ORDER = ['home','books','book-detail','combos','combo-detail','library','legal','login','register','checkout','reader','admin-dashboard','admin-orders','admin-books','admin-combos','admin-entitlements'];
+    const _origShowScreen = showScreen;
+    showScreen = function(name, btn) {
+      _origShowScreen(name, btn);
+      const sel = document.getElementById('page-select');
+      if (sel) sel.value = name;
+    };
+    function stepScreen(dir) {
+      const sel = document.getElementById('page-select');
+      const idx = PAGE_ORDER.indexOf(sel.value);
+      const next = PAGE_ORDER[(idx + dir + PAGE_ORDER.length) % PAGE_ORDER.length];
+      showScreen(next);
+    }
+    function filterBooks(subj, btn) {
+      document.querySelectorAll('#screen-books .fd-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.book-filter-item').forEach(el => {
+        el.style.display = (subj === 'all' || el.dataset.subj === subj) ? '' : 'none';
+      });
+    }
+    function searchBooksInput(q) {
+      const kw = (q || '').toLowerCase().trim();
+      document.querySelectorAll('.book-filter-item').forEach(el => {
+        el.style.display = !kw || el.dataset.name.includes(kw) ? '' : 'none';
+      });
+    }
+    function switchLibTab(tab, btn) {
+      document.querySelectorAll('#screen-library .fd-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      ['books','orders','devices'].forEach(t => {
+        document.getElementById('lib-tab-' + t).style.display = t === tab ? '' : 'none';
+      });
+    }
+    function switchLegal(kind, btn) {
+      document.querySelectorAll('#screen-legal .fd-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const map = {
+        terms: '<strong>Điều khoản sử dụng &amp; Bản quyền:</strong> Tài khoản chỉ phục vụ học tập cá nhân (tối đa 2 thiết bị). Nghiêm cấm chia sẻ tài khoản hoặc phát tán nội dung bài khóa.',
+        payment: '<strong>Thanh toán &amp; Hoàn tiền:</strong> Duyệt VietQR trong 5–15 phút (07:30–22:30). Đã có Chương 1 đọc thử miễn phí nên không hoàn tiền sau khi mở khóa, trừ lỗi kỹ thuật hoặc chuyển nhầm/trùng.',
+        privacy: '<strong>Bảo mật thông tin:</strong> FastDocs chỉ thu thập email, tên hiển thị và mã thiết bị ẩn danh (hash) để quản lý quyền đọc và hỗ trợ qua Zalo/Fanpage.'
+      };
+      document.getElementById('legal-content').innerHTML = map[kind];
+    }
+
+  </script>
+</body>
+</html>

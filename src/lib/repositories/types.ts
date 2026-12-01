@@ -1,0 +1,124 @@
+/**
+ * Domain types & AppRepository interface (shared by LocalJsonRepository & SupabaseRepository)
+ * Kiểu dữ liệu miền và giao diện AppRepository dùng chung cho Mock & Production
+ */
+
+export type UserRole = "user" | "admin";
+export type ProductStatus = "draft" | "coming_soon" | "published" | "archived";
+export type OrderStatus =
+  | "pending"
+  | "reported_paid"
+  | "confirmed"
+  | "rejected_unpaid"
+  | "cancelled"
+  | "expired";
+
+export interface ProfileRecord {
+  id: string;
+  email: string;
+  fullName: string | null;
+  role: UserRole;
+  reportCooldownUntil: string | null;
+  createdAt: string;
+}
+
+export interface SeriesRecord {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  accentHex: string;
+  sortOrder: number;
+}
+
+export interface BookRecord {
+  id: string;
+  seriesId: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  author: string;
+  coverUrl: string;
+  status: ProductStatus;
+  mdxVersion: string;
+  summary: string | null;
+  sortOrder: number;
+}
+
+export interface ComboRecord {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  coverUrl: string | null;
+  status: ProductStatus;
+  bookIds: string[];
+  sortOrder: number;
+}
+
+export interface PricingPlanRecord {
+  id: string;
+  bookId: string | null;
+  comboId: string | null;
+  label: string;
+  durationDays: number | null; // null = Lifetime / Trọn đời
+  priceVnd: number;
+  isRecommended: boolean;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface OrderRecord {
+  id: string;
+  orderCode: string;
+  userId: string;
+  pricingPlanId: string;
+  targetType: "book" | "combo";
+  bookId: string | null;
+  comboId: string | null;
+  snapshotTitle: string;
+  snapshotPlanLabel: string;
+  snapshotDurationDays: number | null;
+  amountVnd: number;
+  status: OrderStatus;
+  reportedPaidAt: string | null;
+  confirmedAt: string | null;
+  confirmedBy: string | null;
+  rejectedAt: string | null;
+  rejectionReason: string | null;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface EntitlementRecord {
+  id: string;
+  userId: string;
+  bookId: string;
+  expiresAt: string | null; // null = Lifetime / Trọn đời
+  revokedAt: string | null;
+  sourceOrderId: string | null;
+  updatedAt: string;
+}
+
+export interface LocalDbSchema {
+  profiles: ProfileRecord[];
+  series: SeriesRecord[];
+  books: BookRecord[];
+  combos: ComboRecord[];
+  pricingPlans: PricingPlanRecord[];
+  orders: OrderRecord[];
+  entitlements: EntitlementRecord[];
+}
+
+export interface AppRepository {
+  listSeries(): Promise<SeriesRecord[]>;
+  listBooks(options?: { includeDraft?: boolean }): Promise<BookRecord[]>;
+  getBookBySlug(slug: string): Promise<BookRecord | null>;
+  listCombos(options?: { includeDraft?: boolean }): Promise<ComboRecord[]>;
+  listPricingPlansForBook(bookId: string): Promise<PricingPlanRecord[]>;
+  listPricingPlansForCombo(comboId: string): Promise<PricingPlanRecord[]>;
+  getProfileByEmail(email: string): Promise<ProfileRecord | null>;
+  getProfileById(id: string): Promise<ProfileRecord | null>;
+  listEntitlementsByUser(userId: string): Promise<EntitlementRecord[]>;
+  seed(data: LocalDbSchema): Promise<void>;
+}

@@ -1,0 +1,20 @@
+{
+  "bookSlug": "ly-thuyet-do-thi-olympic",
+  "lessonSlug": "ch2-01-dinh-ly-hall",
+  "chapterTitle": "Chương 2. Đồ thị hai phía & Định lý Hall",
+  "title": "2.1. Định lý hôn nhân Hall & Ghép cặp cực đại",
+  "access": "paid",
+  "blocks": [
+    {
+      "type": "theorem",
+      "title": "Định lý Hall (1935)",
+      "body": "Đồ thị hai phía G = (A, B; E) có bộ ghép phủ hết A khi và chỉ khi mọi tập con S thuộc A đều thỏa mãn |N(S)| >= |S|.",
+      "latex": "\\forall S \\subseteq A,\\ |N(S)| \\ge |S|"
+    },
+    {
+      "type": "interactive",
+      "title": "Phòng thí nghiệm điều kiện Hall",
+      "interactiveId": "hall-matching"
+    }
+  ]
+}

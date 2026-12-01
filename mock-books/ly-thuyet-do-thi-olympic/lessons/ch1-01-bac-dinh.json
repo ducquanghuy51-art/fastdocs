@@ -1,0 +1,31 @@
+{
+  "bookSlug": "ly-thuyet-do-thi-olympic",
+  "lessonSlug": "ch1-01-bac-dinh",
+  "chapterTitle": "Chương 1. Bậc đỉnh & Chu trình Euler",
+  "title": "1.1. Bổ đề Bắt tay & Tính chẵn lẻ của bậc đỉnh",
+  "access": "free",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "body": "Trong mọi đồ thị vô hướng hữu hạn G = (V, E), mỗi cạnh nối hai đỉnh sẽ đóng góp đúng 1 đơn vị vào bậc của hai đầu mút."
+    },
+    {
+      "type": "theorem",
+      "title": "Bổ đề Bắt tay (Handshaking Lemma)",
+      "body": "Tổng bậc của tất cả các đỉnh luôn bằng hai lần số cạnh của đồ thị.",
+      "latex": "\\sum_{v \\in V} \\deg(v) = 2|E|"
+    },
+    {
+      "type": "hint",
+      "tier": 1,
+      "title": "Gợi ý tầng 1: Đếm hai cách",
+      "body": "Hãy đếm số cặp (v, e) sao cho đỉnh v là đầu mút của cạnh e theo hai cách khác nhau."
+    },
+    {
+      "type": "hint",
+      "tier": 2,
+      "title": "Gợi ý tầng 2: Hệ quả bậc lẻ",
+      "body": "Vì 2|E| là số chẵn nên tổng bậc các đỉnh bậc lẻ phải chẵn, suy ra số đỉnh bậc lẻ luôn là số chẵn."
+    }
+  ]
+}

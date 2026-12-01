@@ -1,0 +1,15 @@
+# Dependencies & Next.js build / Thư mục cài đặt và build
+node_modules/
+.next/
+out/
+
+# Local runtime & secrets / Dữ liệu chạy local và bí mật
+.local-data/
+.env.local
+.env.*.local
+
+# OS & logs / Hệ điều hành và log
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

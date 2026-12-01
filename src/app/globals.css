@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   FastDocs Design Tokens — Editorial Spark (Locked v1)
+   Hệ biến bất biến theo docs/design/03-editorial-spark-governance.md
+   ========================================================================== */
+:root {
+  --store-bg: #F7F5EF;
+  --store-surface: #FFFFFF;
+  --store-surface-subtle: #EEEAE0;
+  --store-text: #111318;
+  --store-muted: #525866;
+  --store-border: #DFDAD0;
+  --store-accent: #9F2B20;
+  --store-on-accent: #FFF9F2;
+  --store-secondary: #1E40AF;
+
+  --s1: #1E40AF;
+  --s2: #C26A1B;
+  --s3: #0D7A56;
+  --s4: #6B3FA0;
+
+  --sem-ok-text: #14532D;
+  --sem-ok-bg: #DCFCE7;
+  --sem-warn-text: #78350F;
+  --sem-warn-bg: #FEF3C7;
+  --sem-err-text: #7F1D1D;
+  --sem-err-bg: #FEE2E2;
+
+  --spread-bg: #F7F2E6;
+  --spread-text: #2A231A;
+  --spread-line: #D8CCB0;
+  --spread-edge: #EDE4CE;
+
+  --ink-band: #111520;
+  --ink-band-text: #F4EFE6;
+
+  --shadow-book: 0 24px 48px rgba(17, 19, 24, 0.16), 0 4px 12px rgba(17, 19, 24, 0.08);
+}
+
+[data-store-theme="dark"] {
+  --store-bg: #0B0E14;
+  --store-surface: #131822;
+  --store-surface-subtle: #1B2230;
+  --store-text: #F3F1EC;
+  --store-muted: #94A3B8;
+  --store-border: #252E3F;
+  --store-accent: #E08B72;
+  --store-on-accent: #18100C;
+  --store-secondary: #60A5FA;
+
+  --s1: #60A5FA;
+  --s2: #FB923C;
+  --s3: #34D399;
+  --s4: #C084FC;
+
+  --sem-ok-text: #86EFAC;
+  --sem-ok-bg: #12291C;
+  --sem-warn-text: #FCD34D;
+  --sem-warn-bg: #2B200D;
+  --sem-err-text: #FCA5A5;
+  --sem-err-bg: #2D1414;
+
+  --spread-bg: #17140F;
+  --spread-text: #DDD3C0;
+  --spread-line: #3D3527;
+  --spread-edge: #211C14;
+
+  --ink-band: #07090E;
+  --shadow-book: 0 24px 52px rgba(0, 0, 0, 0.55);
+}
+
+/* Reader theme tokens (co-dien) — isolated from --store-* / Tách biệt phòng đọc */
+[data-book-theme="giay"] {
+  --book-bg: #F7F2E6;
+  --book-text: #2A231A;
+  --book-muted: #6A5D49;
+  --book-line: #D8CCB0;
+  --book-accent: #8A2A1F;
+}
+
+[data-book-theme="sepia"] {
+  --book-bg: #ECDCBC;
+  --book-text: #2E2216;
+  --book-muted: #6E5940;
+  --book-line: #D2BC96;
+  --book-accent: #7C2D12;
+}
+
+[data-book-theme="dem"] {
+  --book-bg: #17140F;
+  --book-text: #DDD3C0;
+  --book-muted: #9F927C;
+  --book-line: #362E22;
+  --book-accent: #E08B72;
+}
+
+html,
+body {
+  background-color: var(--store-bg);
+  color: var(--store-text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
