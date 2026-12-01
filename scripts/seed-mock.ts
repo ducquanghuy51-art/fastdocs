@@ -230,6 +230,7 @@ export function buildMockSeedData(nowIso = new Date().toISOString()): LocalDbSch
     ],
     entitlementLogs: [],
     activeSessions: [],
+    readingProgress: [],
   };
 }
 

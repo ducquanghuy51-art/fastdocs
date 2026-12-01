@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { AppApiError } from "@/lib/api/response";
 import { computeNewExpiresAt } from "@/lib/services/entitlement-math";
+import { SupabaseRepository } from "./supabase-repository";
 import type {
   ActiveSessionRecord,
   AppRepository,
@@ -16,6 +17,7 @@ import type {
   PricingPlanRecord,
   ProductStatus,
   ProfileRecord,
+  ReadingProgressRecord,
   SeriesRecord,
   UserRole,
 } from "./types";
@@ -30,6 +32,7 @@ const EMPTY_DB: LocalDbSchema = {
   entitlements: [],
   entitlementLogs: [],
   activeSessions: [],
+  readingProgress: [],
 };
 
 /**
@@ -68,6 +71,7 @@ export class LocalJsonRepository implements AppRepository {
         ...parsed,
         entitlementLogs: parsed.entitlementLogs ?? [],
         activeSessions: parsed.activeSessions ?? [],
+        readingProgress: parsed.readingProgress ?? [],
       };
     } catch (err) {
       const nodeErr = err as NodeJS.ErrnoException;
@@ -726,11 +730,81 @@ export class LocalJsonRepository implements AppRepository {
       return revokedIds;
     });
   }
+
+  async getReadingProgress(
+    userId: string,
+    bookId: string
+  ): Promise<ReadingProgressRecord | null> {
+    const db = await this.readDb();
+    const list = db.readingProgress ?? [];
+    return list.find((p) => p.userId === userId && p.bookId === bookId) ?? null;
+  }
+
+  async saveReadingProgress(input: {
+    userId: string;
+    bookId: string;
+    lastLessonSlug: string;
+    percentComplete: number;
+    markCompleted?: boolean;
+    nowIso: string;
+  }): Promise<ReadingProgressRecord> {
+    return this.runExclusive(async () => {
+      const db = await this.readDb();
+      const list = db.readingProgress ?? [];
+      const idx = list.findIndex(
+        (p) => p.userId === input.userId && p.bookId === input.bookId
+      );
+      const clampedPercent = Math.max(0, Math.min(100, Math.round(input.percentComplete)));
+
+      if (idx >= 0) {
+        const cur = list[idx];
+        const completed = new Set(cur.completedLessons);
+        if (input.markCompleted || clampedPercent >= 90) {
+          completed.add(input.lastLessonSlug);
+        }
+        const updated: ReadingProgressRecord = {
+          userId: input.userId,
+          bookId: input.bookId,
+          lastLessonSlug: input.lastLessonSlug,
+          completedLessons: Array.from(completed),
+          percentComplete: clampedPercent,
+          updatedAt: input.nowIso,
+        };
+        list[idx] = updated;
+        db.readingProgress = list;
+        await this.writeDb(db);
+        return updated;
+      }
+
+      const created: ReadingProgressRecord = {
+        userId: input.userId,
+        bookId: input.bookId,
+        lastLessonSlug: input.lastLessonSlug,
+        completedLessons:
+          input.markCompleted || clampedPercent >= 90
+            ? [input.lastLessonSlug]
+            : [],
+        percentComplete: clampedPercent,
+        updatedAt: input.nowIso,
+      };
+      list.push(created);
+      db.readingProgress = list;
+      await this.writeDb(db);
+      return created;
+    });
+  }
 }
 
 let defaultRepository: LocalJsonRepository | null = null;
+let defaultSupabaseRepository: SupabaseRepository | null = null;
 
 export function createRepository(): AppRepository {
+  if ((process.env.DATA_BACKEND ?? "mock") === "supabase") {
+    if (!defaultSupabaseRepository) {
+      defaultSupabaseRepository = new SupabaseRepository();
+    }
+    return defaultSupabaseRepository;
+  }
   if (!defaultRepository) {
     defaultRepository = new LocalJsonRepository();
   }

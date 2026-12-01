@@ -8,7 +8,7 @@ Quy tắc chuyển trạng thái: **Chỉ chuyển sang `Đã duyệt` sau khi h
 ## 1. Tổng quan trạng thái
 
 - **Giai đoạn 0 — Hồ sơ Thiết kế, Kế hoạch & Quy chuẩn**: `Hoàn thành` — **Đã chốt chính thức phong cách [`Editorial Spark`](./design/03-editorial-spark-governance.md)**.
-- **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `3 / 6 mốc đã duyệt` (M0, M1, M2 đã duyệt; M3 đang chờ nghiệm thu; M4–M5 chưa bắt đầu).
+- **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `4 / 6 mốc đã duyệt` (M0, M1, M2, M3 đã duyệt; M4 đang chờ nghiệm thu; M5 chưa bắt đầu).
 
 ---
 
@@ -42,8 +42,8 @@ Quy ước trạng thái: `Chưa bắt đầu` · `Đang thực hiện` · `Ch�
 | **M0** | Nền móng Next.js trên NTFS `C:\Projects\fastdocs`, Git, `0001_init.sql`, `mock-books/`, `LocalJsonRepository` | [plan-m0](./plans/plan-m0_2026-12-01_nen-mong-va-mock-data.md) | `Đã duyệt` | 2026-12-01 | `7704d55` | — |
 | **M1** | Auth 3 phương thức & Giới hạn thiết bị (`2` user / `5` admin), thanh chuyển user test | [plan-m1](./plans/plan-m1_2026-12-01_auth-va-gioi-han-thiet-bi.md) | `Đã duyệt` | 2026-12-01 | `1b7cf80` | — |
 | **M2** | Cửa hàng Dual Theme (Sáng/Tối), bìa `17:24`, Chi tiết sách + `StickyBuyBar`, Combo, `/library` | [plan-m2](./plans/plan-m2_2026-12-01_cua-hang-va-tu-sach.md) | `Đã duyệt` | 2026-12-01 | `4b51e1b` | — |
-| **M3** | Mua ngay, VietQR (tải QR + polling + 3 hàng rào), Telegram Bot, `/admin/*` Mobile-first | [plan-m3](./plans/plan-m3_2026-12-01_vietqr-telegram-va-admin.md) | `Chờ nghiệm thu` | 2026-12-01 | — | — |
-| **M4** | `ReaderBridge` + `MockLessonRenderer` (KaTeX, `giay`/`sepia`/`dem`), Paywall, Watermark, chặn copy, nối Supabase | [plan-m4](./plans/plan-m4_2026-12-01_trinh-doc-bao-mat-va-supabase.md) | `Chưa bắt đầu` | — | — | — |
+| **M3** | Mua ngay, VietQR (tải QR + polling + 3 hàng rào), Telegram Bot, `/admin/*` Mobile-first | [plan-m3](./plans/plan-m3_2026-12-01_vietqr-telegram-va-admin.md) | `Đã duyệt` | 2026-12-01 | `670e4e8` | — |
+| **M4** | `ReaderBridge` + `MockLessonRenderer` (KaTeX, `giay`/`sepia`/`dem`), Paywall, Watermark, chặn copy, nối Supabase | [plan-m4](./plans/plan-m4_2026-12-01_trinh-doc-bao-mat-va-supabase.md) | `Chờ nghiệm thu` | 2026-12-01 | — | — |
 | **M5** | Kiểm thử 3 tầng (`vitest` + API + điện thoại thật), Resend SMTP, Sentry, Deploy Vercel `sin1` | [plan-m5](./plans/plan-m5_2026-12-01_kiem-thu-3-tang-va-deploy.md) | `Chưa bắt đầu` | — | — | — |
 
 ---
@@ -77,10 +77,10 @@ Quy ước trạng thái: `Chưa bắt đầu` · `Đang thực hiện` · `Ch�
 - [x] Test độc lập cho idempotency duyệt đơn 2 lần, cộng dồn ngày, bảo toàn Trọn đời, 3 hàng rào chống báo giả.
 
 ### M4. Trình đọc, Bảo mật & Supabase
-- [ ] `ReaderBridge` + `MockLessonRenderer` tích hợp **KaTeX** + 3 chủ đề `giay`/`sepia`/`dem` (`FOUC = 0`).
-- [ ] Chặn bài khóa 100% ở Server Component (không rò RSC payload), hiển thị `ReaderPaywall` chuẩn `co-dien`.
-- [ ] Watermark mờ, chặn `user-select`/`Ctrl+C` bài trả phí (trừ ô bài tập & nút mô phỏng), tìm kiếm không lộ trích đoạn, `iframe sandbox="allow-scripts"`.
-- [ ] Lưu tiến độ (`IntersectionObserver` + debounce 4s + `sendBeacon`), `SupabaseRepository` & `SupabaseContentSource` sẵn sàng.
+- [x] `ReaderBridge` + `MockLessonRenderer` tích hợp **KaTeX** + 3 chủ đề `giay`/`sepia`/`dem` (`FOUC = 0`).
+- [x] Chặn bài khóa 100% ở Server Component (không rò RSC payload), hiển thị `ReaderPaywall` chuẩn `co-dien`.
+- [x] Watermark mờ, chặn `user-select`/`Ctrl+C` bài trả phí (trừ ô bài tập & nút mô phỏng), tìm kiếm không lộ trích đoạn, `iframe sandbox="allow-scripts"`.
+- [x] Lưu tiến độ (`IntersectionObserver` + debounce 4s + `sendBeacon`), `SupabaseRepository` & `SupabaseContentSource` sẵn sàng.
 
 ### M5. Kiểm thử 3 tầng & Deploy Production
 - [ ] Toàn bộ Unit Tests & Integration Tests xanh.

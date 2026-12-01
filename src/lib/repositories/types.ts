@@ -133,6 +133,15 @@ export interface EntitlementLogRecord {
   createdAt: string;
 }
 
+export interface ReadingProgressRecord {
+  userId: string;
+  bookId: string;
+  lastLessonSlug: string;
+  completedLessons: string[];
+  percentComplete: number;
+  updatedAt: string;
+}
+
 export interface LocalDbSchema {
   profiles: ProfileRecord[];
   series: SeriesRecord[];
@@ -143,6 +152,7 @@ export interface LocalDbSchema {
   entitlements: EntitlementRecord[];
   entitlementLogs?: EntitlementLogRecord[];
   activeSessions?: ActiveSessionRecord[];
+  readingProgress?: ReadingProgressRecord[];
 }
 
 export interface AppRepository {
@@ -237,5 +247,17 @@ export interface AppRepository {
     maxDevices: number,
     revokedAt: string
   ): Promise<string[]>;
+  getReadingProgress(
+    userId: string,
+    bookId: string
+  ): Promise<ReadingProgressRecord | null>;
+  saveReadingProgress(input: {
+    userId: string;
+    bookId: string;
+    lastLessonSlug: string;
+    percentComplete: number;
+    markCompleted?: boolean;
+    nowIso: string;
+  }): Promise<ReadingProgressRecord>;
   seed(data: LocalDbSchema): Promise<void>;
 }

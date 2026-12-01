@@ -1,7 +1,7 @@
 # Kế hoạch Triển khai Mốc M3: VietQR, Telegram & Khu vực `/admin` (`FastDocs`)
 
 - **Ngày lập**: 2026-12-01
-- **Trạng thái**: `Chờ nghiệm thu`
+- **Trạng thái**: `Đã duyệt`
 - **Tài liệu đối chiếu bắt buộc**: [01-product-prd.md](../specs/01-product-prd.md), [02-ui-ux-design.md](../specs/02-ui-ux-design.md), [03-frontend-architecture.md](../specs/03-frontend-architecture.md), [04-backend-api.md](../specs/04-backend-api.md)
 
 ---
@@ -32,6 +32,6 @@ Hoàn thiện trọn vẹn vòng đời mua hàng **Mua ngay → VietQR → Báo
    - Test Telegram lỗi mạng không làm hỏng API `report-paid`, và chặn `403` khi user thường gọi `/api/admin/*`.
 
 ## 3. Tiêu chí nghiệm thu M3
-- [ ] `npm run typecheck`, `npm run test`, `npm run test:style`, `npm run build` đều xanh.
-- [ ] Kiểm thử trọn luồng trên trình duyệt (Desktop `1280px` & Mobile `375px`): `(checkout)` và `admin` ẩn hoàn toàn `StoreHeader`/`StoreFooter`, dùng đúng semantic badges WCAG AA (`--sem-*`), Modal xác nhận 2 bước, Mobile-first Admin Cards; mua lẻ → báo CK → chuyển sang Admin duyệt → tab checkout khách tự chuyển xanh sau ≤ 20s; mua Combo trùng sách đang có Trọn đời → giữ nguyên Trọn đời.
-- [ ] Commit sạch song ngữ Anh–Việt và được người dùng xác nhận đạt M3.
+- [x] `npm run typecheck`, `npm run test`, `npm run test:style`, `npm run build` đều xanh.
+- [x] Kiểm thử trọn luồng trên trình duyệt (Desktop `1280px` & Mobile `375px`): `(checkout)` và `admin` ẩn hoàn toàn `StoreHeader`/`StoreFooter`, dùng đúng semantic badges WCAG AA (`--sem-*`), Modal xác nhận 2 bước, Mobile-first Admin Cards; mua lẻ → báo CK → chuyển sang Admin duyệt → tab checkout khách tự chuyển xanh sau ≤ 20s; mua Combo trùng sách đang có Trọn đời → giữ nguyên Trọn đời.
+- [x] Commit sạch song ngữ Anh–Việt và được người dùng xác nhận đạt M3.

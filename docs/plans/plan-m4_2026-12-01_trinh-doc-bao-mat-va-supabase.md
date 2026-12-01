@@ -1,7 +1,7 @@
 # Kế hoạch Triển khai Mốc M4: Trình đọc, Bảo mật & Supabase (`FastDocs`)
 
 - **Ngày lập**: 2026-12-01
-- **Trạng thái**: `Chưa bắt đầu`
+- **Trạng thái**: `Chờ nghiệm thu`
 - **Tài liệu đối chiếu bắt buộc**: [02-ui-ux-design.md](../specs/02-ui-ux-design.md), [03-frontend-architecture.md](../specs/03-frontend-architecture.md), [05-database-design.md](../specs/05-database-design.md), [06-content-and-security.md](../specs/06-content-and-security.md)
 
 ---
