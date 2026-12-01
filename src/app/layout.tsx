@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, EB_Garamond, JetBrains_Mono } from "next/font/google";
+import { MockRoleSwitcherHost } from "@/components/dev/MockRoleSwitcherHost";
 import "./globals.css";
 
 // Self-hosted Google fonts via next/font / Nạp phông chữ chuẩn Editorial Spark
@@ -42,7 +43,10 @@ export default function RootLayout({
       data-store-theme="light"
       className={`${ebGaramond.variable} ${beVietnamPro.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {children}
+        <MockRoleSwitcherHost />
+      </body>
     </html>
   );
 }

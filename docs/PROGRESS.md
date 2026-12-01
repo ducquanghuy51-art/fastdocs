@@ -8,7 +8,7 @@ Quy tắc chuyển trạng thái: **Chỉ chuyển sang `Đã duyệt` sau khi h
 ## 1. Tổng quan trạng thái
 
 - **Giai đoạn 0 — Hồ sơ Thiết kế, Kế hoạch & Quy chuẩn**: `Hoàn thành` — **Đã chốt chính thức phong cách [`Editorial Spark`](./design/03-editorial-spark-governance.md)**.
-- **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `0 / 6 mốc đã duyệt` (Chưa bắt đầu code).
+- **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `1 / 6 mốc đã duyệt` (M0 đã duyệt; M1 đang chờ nghiệm thu; M2–M5 chưa bắt đầu).
 
 ---
 
@@ -39,8 +39,8 @@ Quy ước trạng thái: `Chưa bắt đầu` · `Đang thực hiện` · `Ch�
 
 | Mốc | Nội dung chính | Kế hoạch chi tiết | Trạng thái | Ngày hoàn thành | Commit | File Review |
 |---|---|---|---|---|---|---|
-| **M0** | Nền móng Next.js trên NTFS `C:\Projects\fastdocs`, Git, `0001_init.sql`, `mock-books/`, `LocalJsonRepository` | [plan-m0](./plans/plan-m0_2026-12-01_nen-mong-va-mock-data.md) | `Chờ nghiệm thu` | 2026-12-01 | — | — |
-| **M1** | Auth 3 phương thức & Giới hạn thiết bị (`2` user / `5` admin), thanh chuyển user test | [plan-m1](./plans/plan-m1_2026-12-01_auth-va-gioi-han-thiet-bi.md) | `Chưa bắt đầu` | — | — | — |
+| **M0** | Nền móng Next.js trên NTFS `C:\Projects\fastdocs`, Git, `0001_init.sql`, `mock-books/`, `LocalJsonRepository` | [plan-m0](./plans/plan-m0_2026-12-01_nen-mong-va-mock-data.md) | `Đã duyệt` | 2026-12-01 | `7704d55` | — |
+| **M1** | Auth 3 phương thức & Giới hạn thiết bị (`2` user / `5` admin), thanh chuyển user test | [plan-m1](./plans/plan-m1_2026-12-01_auth-va-gioi-han-thiet-bi.md) | `Chờ nghiệm thu` | 2026-12-01 | — | — |
 | **M2** | Cửa hàng Dual Theme (Sáng/Tối), bìa `17:24`, Chi tiết sách + `StickyBuyBar`, Combo, `/library` | [plan-m2](./plans/plan-m2_2026-12-01_cua-hang-va-tu-sach.md) | `Chưa bắt đầu` | — | — | — |
 | **M3** | Mua ngay, VietQR (tải QR + polling + 3 hàng rào), Telegram Bot, `/admin/*` Mobile-first | [plan-m3](./plans/plan-m3_2026-12-01_vietqr-telegram-va-admin.md) | `Chưa bắt đầu` | — | — | — |
 | **M4** | `ReaderBridge` + `MockLessonRenderer` (KaTeX, `giay`/`sepia`/`dem`), Paywall, Watermark, chặn copy, nối Supabase | [plan-m4](./plans/plan-m4_2026-12-01_trinh-doc-bao-mat-va-supabase.md) | `Chưa bắt đầu` | — | — | — |
@@ -51,17 +51,17 @@ Quy ước trạng thái: `Chưa bắt đầu` · `Đang thực hiện` · `Ch�
 ## 4. Checklist Nghiệm thu chi tiết theo Mốc
 
 ### M0. Nền móng & Mock Data
-- [ ] Khởi tạo Next.js + TypeScript + Tailwind với **1 `package.json`** tại `d:\1. App bán sách` (không workspaces).
-- [ ] Kiểm chứng `npm run dev`, `npm run typecheck`, `npm run test`, `npm run build` chạy sạch trên ổ `D:` (exFAT).
-- [ ] Khởi tạo Git, cấu hình `.gitignore` (chặn `.env.local`, `.local-data/`), tạo cấu trúc `docs/reviews/`, `docs/plans/`, `scripts/`, `tests/`.
-- [ ] Viết đầy đủ `supabase/migrations/0001_init.sql` (11 bảng, Exclusive Arc, No Hard Delete, 7 Index, Trigger, RPC `confirm_order_and_grant_access`, RLS).
-- [ ] Tạo dữ liệu `mock-books/` từ `book-01` và cài đặt `LocalJsonRepository` khớp `AppRepository`.
+- [x] Khởi tạo Next.js + TypeScript + Tailwind với **1 `package.json`** tại `C:\Projects\fastdocs` (không workspaces).
+- [x] Kiểm chứng `npm run dev`, `npm run typecheck`, `npm run test`, `npm run test:style`, `npm run build` chạy sạch trên NTFS (`C:\Projects\fastdocs`).
+- [x] Khởi tạo Git, cấu hình `.gitignore` (chặn `.env.local`, `.local-data/`), tạo cấu trúc `docs/reviews/`, `docs/plans/`, `scripts/`, `tests/`.
+- [x] Viết đầy đủ `supabase/migrations/0001_init.sql` (11 bảng, Exclusive Arc, No Hard Delete, 7 Index, Trigger, RPC `confirm_order_and_grant_access`, RLS).
+- [x] Tạo dữ liệu `mock-books/` từ `book-01` và cài đặt `LocalJsonRepository` khớp `AppRepository`.
 
 ### M1. Auth & Giới hạn thiết bị
-- [ ] Luồng đăng nhập/đăng ký (Email+MK, Google OAuth, Magic Link/OTP) + `/auth/callback`.
-- [ ] Cơ chế `mb_device_token` (SHA-256 hash trong `active_sessions`): giới hạn `2` thiết bị cho `user` và `5` thiết bị cho `admin`.
-- [ ] Thanh chuyển vai trò nhanh (`MockRoleSwitcher`) chỉ hiển thị khi `DATA_BACKEND=mock`.
-- [ ] Unit/Integration tests độc lập cho giới hạn thiết bị và `DEVICE_REVOKED`.
+- [x] Luồng đăng nhập/đăng ký (Email+MK, Google OAuth, Magic Link/OTP) + `/auth/callback`.
+- [x] Cơ chế `mb_device_token` (SHA-256 hash trong `active_sessions`): giới hạn `2` thiết bị cho `user` và `5` thiết bị cho `admin`.
+- [x] Thanh chuyển vai trò nhanh (`MockRoleSwitcher`) chỉ hiển thị khi `DATA_BACKEND=mock`.
+- [x] Unit/Integration tests độc lập cho giới hạn thiết bị và `DEVICE_REVOKED`.
 
 ### M2. Cửa hàng & Tủ sách
 - [ ] Dual Theme Sáng/Tối (`--store-*`) + cookie `fd_store_theme` (`FOUC = 0`).

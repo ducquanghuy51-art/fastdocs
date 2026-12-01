@@ -1,19 +1,28 @@
+import Link from "next/link";
+import { getMaxDevicesForRole } from "@/lib/auth/config";
+import { getCurrentUser } from "@/lib/auth/session";
 import { createBookContentSource } from "@/lib/mdx-books/content-source";
 import { createRepository } from "@/lib/repositories/local-json-repository";
 
 export const dynamic = "force-dynamic";
 
-// Temporary M0 foundation page verifying Editorial Spark tokens + local mock data
-// Trang chủ tạm M0 kiểm chứng token Editorial Spark + dữ liệu mock trên ổ D:
+// Temporary M0/M1 foundation page verifying Editorial Spark tokens, local mock data & auth session
+// Trang chủ tạm kiểm chứng token Editorial Spark, dữ liệu mock và phiên thiết bị M1
 export default async function HomePage() {
   const repo = createRepository();
   const contentSource = createBookContentSource();
 
-  const [seriesList, books, manifest] = await Promise.all([
+  const [seriesList, books, manifest, currentUser] = await Promise.all([
     repo.listSeries(),
     repo.listBooks(),
     contentSource.getManifest("ly-thuyet-do-thi-olympic"),
+    getCurrentUser(repo),
   ]);
+
+  const activeSessions = currentUser
+    ? await repo.listActiveSessionsByUser(currentUser.id)
+    : [];
+  const maxDevices = currentUser ? getMaxDevicesForRole(currentUser.role) : 2;
 
   return (
     <main
@@ -61,6 +70,55 @@ export default async function HomePage() {
             </p>
           </div>
         ))}
+      </section>
+
+      <section
+        className="mb-8 rounded-md border p-5"
+        style={{
+          backgroundColor: "var(--store-surface)",
+          borderColor: "var(--store-border)",
+        }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--store-muted)" }}>
+              Trạng thái phiên &amp; Thiết bị (M1)
+            </p>
+            <p className="mt-1 text-base font-semibold">
+              {currentUser
+                ? `${currentUser.fullName ?? currentUser.email} (${currentUser.role === "admin" ? "Quản trị viên" : "Học viên"})`
+                : "Khách đọc thử (Chưa đăng nhập)"}
+            </p>
+            <p className="mt-0.5 text-xs" style={{ color: "var(--store-muted)" }}>
+              {currentUser
+                ? `Thiết bị đang hoạt động: ${activeSessions.length}/${maxDevices}`
+                : "Đăng nhập để kiểm tra giới hạn thiết bị (2 học viên / 5 admin)."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/login"
+              className="rounded-md px-3.5 py-2 text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--store-accent)",
+                color: "var(--store-on-accent)",
+              }}
+            >
+              Đăng nhập
+            </Link>
+            <Link
+              href="/register"
+              className="rounded-md border px-3.5 py-2 text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--store-surface-subtle)",
+                borderColor: "var(--store-border)",
+                color: "var(--store-text)",
+              }}
+            >
+              Đăng ký
+            </Link>
+          </div>
+        </div>
       </section>
 
       <section

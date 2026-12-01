@@ -1,7 +1,7 @@
 # Kế hoạch Triển khai Mốc M1: Auth & Giới hạn thiết bị (`FastDocs`)
 
 - **Ngày lập**: 2026-12-01
-- **Trạng thái**: `Chưa bắt đầu`
+- **Trạng thái**: `Chờ nghiệm thu`
 - **Tài liệu đối chiếu bắt buộc**: [03-frontend-architecture.md](../specs/03-frontend-architecture.md), [04-backend-api.md](../specs/04-backend-api.md), [AGENTS.md](../../AGENTS.md)
 
 ---

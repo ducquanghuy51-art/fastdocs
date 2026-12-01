@@ -100,6 +100,17 @@ export interface EntitlementRecord {
   updatedAt: string;
 }
 
+export interface ActiveSessionRecord {
+  id: string;
+  userId: string;
+  deviceTokenHash: string;
+  deviceLabel: string | null;
+  userAgent: string | null;
+  lastSeenAt: string;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
 export interface LocalDbSchema {
   profiles: ProfileRecord[];
   series: SeriesRecord[];
@@ -108,6 +119,7 @@ export interface LocalDbSchema {
   pricingPlans: PricingPlanRecord[];
   orders: OrderRecord[];
   entitlements: EntitlementRecord[];
+  activeSessions?: ActiveSessionRecord[];
 }
 
 export interface AppRepository {
@@ -119,6 +131,31 @@ export interface AppRepository {
   listPricingPlansForCombo(comboId: string): Promise<PricingPlanRecord[]>;
   getProfileByEmail(email: string): Promise<ProfileRecord | null>;
   getProfileById(id: string): Promise<ProfileRecord | null>;
+  upsertProfile(input: {
+    id: string;
+    email: string;
+    fullName?: string | null;
+    role?: UserRole;
+  }): Promise<ProfileRecord>;
   listEntitlementsByUser(userId: string): Promise<EntitlementRecord[]>;
+  listActiveSessionsByUser(userId: string): Promise<ActiveSessionRecord[]>;
+  getSessionByTokenHash(deviceTokenHash: string): Promise<ActiveSessionRecord | null>;
+  getSessionById(sessionId: string): Promise<ActiveSessionRecord | null>;
+  createActiveSession(input: {
+    id?: string;
+    userId: string;
+    deviceTokenHash: string;
+    deviceLabel: string | null;
+    userAgent: string | null;
+    lastSeenAt: string;
+    createdAt: string;
+  }): Promise<ActiveSessionRecord>;
+  touchActiveSession(sessionId: string, lastSeenAt: string): Promise<void>;
+  revokeActiveSession(sessionId: string, revokedAt: string): Promise<void>;
+  revokeOldestSessionsOverLimit(
+    userId: string,
+    maxDevices: number,
+    revokedAt: string
+  ): Promise<string[]>;
   seed(data: LocalDbSchema): Promise<void>;
 }
