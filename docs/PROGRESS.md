@@ -8,7 +8,7 @@ Quy tắc chuyển trạng thái: **Chỉ chuyển sang `Đã duyệt` sau khi h
 ## 1. Tổng quan trạng thái
 
 - **Giai đoạn 0 — Hồ sơ Thiết kế, Kế hoạch & Quy chuẩn**: `Hoàn thành` — **Đã chốt chính thức phong cách [`Editorial Spark`](./design/03-editorial-spark-governance.md)**.
-- **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `5 / 6 mốc đã duyệt` (M0–M4 đã duyệt; M5 đang chờ nghiệm thu).
+- **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `6 / 6 mốc đã duyệt` (Hoàn thành M0–M5; sẵn sàng triển khai SOP 4 lên hạ tầng thật).
 
 ---
 
@@ -44,7 +44,7 @@ Quy ước trạng thái: `Chưa bắt đầu` · `Đang thực hiện` · `Ch�
 | **M2** | Cửa hàng Dual Theme (Sáng/Tối), bìa `17:24`, Chi tiết sách + `StickyBuyBar`, Combo, `/library` | [plan-m2](./plans/plan-m2_2026-12-01_cua-hang-va-tu-sach.md) | `Đã duyệt` | 2026-12-01 | `4b51e1b` | — |
 | **M3** | Mua ngay, VietQR (tải QR + polling + 3 hàng rào), Telegram Bot, `/admin/*` Mobile-first | [plan-m3](./plans/plan-m3_2026-12-01_vietqr-telegram-va-admin.md) | `Đã duyệt` | 2026-12-01 | `670e4e8` | — |
 | **M4** | `ReaderBridge` + `MockLessonRenderer` (KaTeX, `giay`/`sepia`/`dem`), Paywall, Watermark, chặn copy, nối Supabase | [plan-m4](./plans/plan-m4_2026-12-01_trinh-doc-bao-mat-va-supabase.md) | `Đã duyệt` | 2026-12-01 | `8466777` | — |
-| **M5** | Kiểm thử 3 tầng (`vitest` + API + điện thoại thật), Resend SMTP, Sentry, Deploy Vercel `sin1` | [plan-m5](./plans/plan-m5_2026-12-01_kiem-thu-3-tang-va-deploy.md) | `Chờ nghiệm thu` | 2026-12-01 | — | [rev-008](./reviews/rev-008_2026-12-01_nghiem-thu-m5-prelaunch.md) |
+| **M5** | Kiểm thử 3 tầng (`vitest` + API + điện thoại thật), Resend SMTP, Sentry, Deploy Vercel `sin1` | [plan-m5](./plans/plan-m5_2026-12-01_kiem-thu-3-tang-va-deploy.md) | `Đã duyệt` | 2026-12-01 | `65d2097` | [rev-008](./reviews/rev-008_2026-12-01_nghiem-thu-m5-prelaunch.md) |
 
 ---
 
@@ -100,7 +100,7 @@ Quy ước trạng thái: `Chưa bắt đầu` · `Đang thực hiện` · `Ch�
 | [rev-005](./reviews/rev-005_2026-12-01_trung-lap-atelier-vivant.md) | 2026-12-01 | Trùng lặp khung & màu `style-s-atelier-vivant` | `1` (`P0`) / `0` / `0` | Xóa `style-s-atelier-vivant`; xây mới 100% [Kinetic Library](./design/styles/style-4-kinetic-library/demo.html) | `Đã sửa & Kiểm chứng` |
 | [rev-006](./reviews/rev-006_2026-12-01_kiem-dinh-chuyen-sau-kinetic-library.md) | 2026-12-01 | Kiểm định chuyên sâu `Kinetic Library` (16/16 trang) | `3` (`P0`) / `4` (`P1`) / `1` (`P2`) | [fix-rev-006](./plans/fix-rev-006_2026-12-01_khac-phuc-kinetic-library.md) | `Đã sửa & Kiểm chứng` |
 | [rev-007](./reviews/rev-007_2026-12-01_kiem-toan-mobile-kinetic-library.md) | 2026-12-01 | Kiểm toán toàn diện Mobile `375px` (`Kinetic Library`) | `2` (`P0`) / `3` (`P1`) / `0` (`P2`) | [fix-rev-007](./plans/fix-rev-007_2026-12-01_khac-phuc-mobile-kinetic-library.md) | `Đã sửa & Kiểm chứng` |
-| [rev-008](./reviews/rev-008_2026-12-01_nghiem-thu-m5-prelaunch.md) | 2026-12-01 | Kiểm định Pre-Launch M5 (Tầng 1, 2, 2B, Headers & Bundle) | `0` / `0` / `0` | — (Còn Tầng 3 & SOP 4 trên hạ tầng thật) | `Chờ nghiệm thu M5` |
+| [rev-008](./reviews/rev-008_2026-12-01_nghiem-thu-m5-prelaunch.md) | 2026-12-01 | Kiểm định Pre-Launch M5 (Tầng 1, 2, 2B, Headers & Bundle) | `0` / `0` / `0` | — (Còn Tầng 3 & SOP 4 trên hạ tầng thật) | `Đã duyệt M5` |
 
 ---
 

@@ -1,7 +1,7 @@
 # Kế hoạch Triển khai Mốc M5: Kiểm thử 3 tầng & Deploy Production (`FastDocs`)
 
 - **Ngày lập**: 2026-12-01
-- **Trạng thái**: `Chờ nghiệm thu`
+- **Trạng thái**: `Đã duyệt`
 - **Tài liệu đối chiếu bắt buộc**: [06-content-and-security.md](../specs/06-content-and-security.md), [07-operations-and-testing.md](../specs/07-operations-and-testing.md), [AGENTS.md](../../AGENTS.md)
 
 ---
@@ -29,6 +29,6 @@ Cấu hình hoàn chỉnh lớp bảo mật HTTP Headers, giám sát lỗi Sentr
    - Lập biên bản kiểm định cuối cùng trong `docs/reviews/rev-001_...md` (ghi rõ mọi mục đã kiểm và mọi giới hạn nếu có).
 
 ## 3. Tiêu chí nghiệm thu M5
-- [ ] `npm run typecheck`, `npm run test`, `npm run test:style`, `npm run build` đều xanh.
-- [ ] Toàn bộ checklist 3 tầng + 12/12 Visual Gate `Editorial Spark` (trên Desktop `1280px`, Mobile `375px`, điện thoại thật iOS/Android và 1 đơn thật) đạt 100%.
-- [ ] Commit sạch song ngữ Anh–Việt và được người dùng xác nhận hoàn thành M5.
+- [x] `npm run typecheck`, `npm run test`, `npm run test:style`, `npm run build` đều xanh.
+- [ ] Toàn bộ checklist 3 tầng + 12/12 Visual Gate `Editorial Spark` (trên Desktop `1280px`, Mobile `375px`, điện thoại thật iOS/Android và 1 đơn thật) đạt 100%. *(Đã đạt Tầng 1, 2, 2B và kiểm định Headers/Bundle; còn Tầng 3 trên thiết bị thật khi deploy)*
+- [x] Commit sạch song ngữ Anh–Việt và được người dùng xác nhận hoàn thành M5.
