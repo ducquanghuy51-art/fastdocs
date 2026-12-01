@@ -1,7 +1,7 @@
 # Kế hoạch Triển khai Mốc M2: Cửa hàng & Tủ sách (`FastDocs`)
 
 - **Ngày lập**: 2026-12-01
-- **Trạng thái**: `Chờ nghiệm thu`
+- **Trạng thái**: `Đã duyệt`
 - **Tài liệu đối chiếu bắt buộc**: [01-product-prd.md](../specs/01-product-prd.md), [02-ui-ux-design.md](../specs/02-ui-ux-design.md), [03-frontend-architecture.md](../specs/03-frontend-architecture.md)
 
 ---
@@ -33,6 +33,6 @@ Hoàn thiện toàn bộ giao diện Cửa hàng và Tủ sách theo đúng Desi
    - Kiểm tra tuân thủ `Editorial Spark`: cô lập 4 Route Groups, tách biệt `--store-*` và `--book-*`, tỷ lệ bìa `17:24`, `<details>` TOC 3 tầng, và logic đồ thị Euler cánh bướm 5 đỉnh 6 cạnh (bậc chẵn).
 
 ## 3. Tiêu chí nghiệm thu M2
-- [ ] `npm run typecheck`, `npm run test`, `npm run test:style`, `npm run build` đều xanh.
-- [ ] Kiểm thử trên trình duyệt Desktop `1280px` & Mobile `375px` (đạt 12/12 Visual Gate trong `02-visual-review-rubric.md` & `03-editorial-spark-governance.md`): đổi Sáng/Tối bấm F5 không chớp trắng (`FOUC = 0`), Monumental Hero + Đồ thị Euler + Open-Book Spread + Dark-Ink Combo Band `#111520` đúng chuẩn, lưới bìa `17:24` không lệch (`CLS = 0`), `StickyBuyBar` hoạt động mượt trên mobile, Console sạch lỗi đỏ.
-- [ ] Commit sạch song ngữ Anh–Việt và được người dùng xác nhận đạt M2.
+- [x] `npm run typecheck`, `npm run test`, `npm run test:style`, `npm run build` đều xanh.
+- [x] Kiểm thử trên trình duyệt Desktop `1280px` & Mobile `375px` (đạt 12/12 Visual Gate trong `02-visual-review-rubric.md` & `03-editorial-spark-governance.md`): đổi Sáng/Tối bấm F5 không chớp trắng (`FOUC = 0`), Monumental Hero + Đồ thị Euler + Open-Book Spread + Dark-Ink Combo Band `#111520` đúng chuẩn, lưới bìa `17:24` không lệch (`CLS = 0`), `StickyBuyBar` hoạt động mượt trên mobile, Console sạch lỗi đỏ.
+- [x] Commit sạch song ngữ Anh–Việt và được người dùng xác nhận đạt M2.

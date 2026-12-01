@@ -9,7 +9,7 @@ import { useBookPurchase } from "./BookPurchaseContext";
  * Thanh mua cố định đáy màn hình Mobile (< lg) đồng bộ với PlanSelector
  */
 export function StickyBuyBar() {
-  const { selectedPlan, handleBuyClick, isComingSoon, readTrialHref } =
+  const { selectedPlan, submitting, handleBuyClick, isComingSoon, readTrialHref } =
     useBookPurchase();
 
   if (isComingSoon || !selectedPlan) return null;
@@ -48,14 +48,15 @@ export function StickyBuyBar() {
           )}
           <button
             type="button"
+            disabled={submitting}
             onClick={handleBuyClick}
-            className="min-h-[44px] rounded-md px-4 text-xs font-semibold"
+            className="min-h-[44px] rounded-md px-4 text-xs font-semibold disabled:opacity-60"
             style={{
               backgroundColor: "var(--store-accent)",
               color: "var(--store-on-accent)",
             }}
           >
-            Mua ngay
+            {submitting ? "Đang tạo..." : "Mua ngay"}
           </button>
         </div>
       </div>

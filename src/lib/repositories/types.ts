@@ -82,6 +82,7 @@ export interface OrderRecord {
   amountVnd: number;
   status: OrderStatus;
   reportedPaidAt: string | null;
+  reportNote?: string | null;
   confirmedAt: string | null;
   confirmedBy: string | null;
   rejectedAt: string | null;
@@ -111,6 +112,27 @@ export interface ActiveSessionRecord {
   createdAt: string;
 }
 
+export type EntitlementLogAction =
+  | "grant"
+  | "extend"
+  | "upgrade_lifetime"
+  | "revoke"
+  | "restore";
+
+export interface EntitlementLogRecord {
+  id: string;
+  entitlementId: string;
+  userId: string;
+  bookId: string;
+  orderId: string | null;
+  actorId: string | null;
+  action: EntitlementLogAction;
+  previousExpiresAt: string | null;
+  newExpiresAt: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
 export interface LocalDbSchema {
   profiles: ProfileRecord[];
   series: SeriesRecord[];
@@ -119,27 +141,83 @@ export interface LocalDbSchema {
   pricingPlans: PricingPlanRecord[];
   orders: OrderRecord[];
   entitlements: EntitlementRecord[];
+  entitlementLogs?: EntitlementLogRecord[];
   activeSessions?: ActiveSessionRecord[];
 }
 
 export interface AppRepository {
   listSeries(): Promise<SeriesRecord[]>;
   listBooks(options?: { includeDraft?: boolean }): Promise<BookRecord[]>;
+  getBookById(id: string): Promise<BookRecord | null>;
   getBookBySlug(slug: string): Promise<BookRecord | null>;
   listCombos(options?: { includeDraft?: boolean }): Promise<ComboRecord[]>;
+  getComboById(id: string): Promise<ComboRecord | null>;
   getComboBySlug(slug: string): Promise<ComboRecord | null>;
   listPricingPlansForBook(bookId: string): Promise<PricingPlanRecord[]>;
   listPricingPlansForCombo(comboId: string): Promise<PricingPlanRecord[]>;
+  getPricingPlanById(id: string): Promise<PricingPlanRecord | null>;
   listOrdersByUser(userId: string): Promise<OrderRecord[]>;
+  listAllOrders(): Promise<OrderRecord[]>;
+  getOrderById(id: string): Promise<OrderRecord | null>;
+  getOrderByCode(orderCode: string): Promise<OrderRecord | null>;
+  createOrder(order: OrderRecord): Promise<OrderRecord>;
+  updateOrder(orderId: string, patch: Partial<OrderRecord>): Promise<OrderRecord | null>;
+  expireStaleOrdersForUser(userId: string, nowIso: string): Promise<number>;
+  countRejectedOrdersSince(userId: string, sinceIso: string): Promise<number>;
   getProfileByEmail(email: string): Promise<ProfileRecord | null>;
   getProfileById(id: string): Promise<ProfileRecord | null>;
+  listAllProfiles(): Promise<ProfileRecord[]>;
   upsertProfile(input: {
     id: string;
     email: string;
     fullName?: string | null;
     role?: UserRole;
   }): Promise<ProfileRecord>;
-  listEntitlementsByUser(userId: string): Promise<EntitlementRecord[]>;
+  listEntitlementsByUser(
+    userId: string,
+    options?: { includeRevoked?: boolean }
+  ): Promise<EntitlementRecord[]>;
+  listEntitlementLogsByUser(userId: string): Promise<EntitlementLogRecord[]>;
+  confirmOrderAtomic(params: {
+    orderId: string;
+    actorId: string | null;
+    nowIso: string;
+  }): Promise<{
+    order: OrderRecord;
+    alreadyConfirmed: boolean;
+    grantedBookIds: string[];
+  }>;
+  adjustEntitlementManual(params: {
+    userId: string;
+    bookId: string;
+    actorId: string;
+    action: "extend" | "upgrade_lifetime" | "revoke";
+    days?: number;
+    note?: string;
+    nowIso: string;
+  }): Promise<EntitlementRecord>;
+  upsertBookAdmin(input: {
+    id?: string;
+    seriesId: string;
+    slug: string;
+    title: string;
+    subtitle?: string | null;
+    author?: string;
+    coverUrl?: string;
+    status: ProductStatus;
+    mdxVersion?: string;
+    summary?: string | null;
+    sortOrder?: number;
+  }): Promise<BookRecord>;
+  upsertComboAdmin(input: {
+    id?: string;
+    slug: string;
+    title: string;
+    description?: string | null;
+    status: ProductStatus;
+    bookIds: string[];
+    sortOrder?: number;
+  }): Promise<ComboRecord>;
   listActiveSessionsByUser(userId: string): Promise<ActiveSessionRecord[]>;
   getSessionByTokenHash(deviceTokenHash: string): Promise<ActiveSessionRecord | null>;
   getSessionById(sessionId: string): Promise<ActiveSessionRecord | null>;

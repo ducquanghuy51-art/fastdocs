@@ -22,6 +22,15 @@ describe("M2 Editorial Spark Style & Route-Group Compliance (Layer B)", () => {
     expect(checkoutLayout).not.toContain("@/components/store/StoreHeader");
     expect(checkoutLayout).not.toContain("@/components/store/StoreFooter");
 
+    const adminLayout = fs.readFileSync(
+      path.join(root, "src", "app", "admin", "layout.tsx"),
+      "utf8"
+    );
+    expect(adminLayout).not.toMatch(/<StoreHeader\b/);
+    expect(adminLayout).not.toMatch(/<StoreFooter\b/);
+    expect(adminLayout).not.toContain("@/components/store/StoreHeader");
+    expect(adminLayout).not.toContain("@/components/store/StoreFooter");
+
     const storeLayout = fs.readFileSync(
       path.join(root, "src", "app", "(store)", "layout.tsx"),
       "utf8"

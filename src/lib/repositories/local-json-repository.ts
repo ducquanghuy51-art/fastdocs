@@ -1,15 +1,20 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { AppApiError } from "@/lib/api/response";
+import { computeNewExpiresAt } from "@/lib/services/entitlement-math";
 import type {
   ActiveSessionRecord,
   AppRepository,
   BookRecord,
   ComboRecord,
+  EntitlementLogAction,
+  EntitlementLogRecord,
   EntitlementRecord,
   LocalDbSchema,
   OrderRecord,
   PricingPlanRecord,
+  ProductStatus,
   ProfileRecord,
   SeriesRecord,
   UserRole,
@@ -23,6 +28,7 @@ const EMPTY_DB: LocalDbSchema = {
   pricingPlans: [],
   orders: [],
   entitlements: [],
+  entitlementLogs: [],
   activeSessions: [],
 };
 
@@ -60,6 +66,7 @@ export class LocalJsonRepository implements AppRepository {
       return {
         ...EMPTY_DB,
         ...parsed,
+        entitlementLogs: parsed.entitlementLogs ?? [],
         activeSessions: parsed.activeSessions ?? [],
       };
     } catch (err) {
@@ -98,6 +105,11 @@ export class LocalJsonRepository implements AppRepository {
     return [...filtered].sort((a, b) => a.sortOrder - b.sortOrder);
   }
 
+  async getBookById(id: string): Promise<BookRecord | null> {
+    const db = await this.readDb();
+    return db.books.find((b) => b.id === id) ?? null;
+  }
+
   async getBookBySlug(slug: string): Promise<BookRecord | null> {
     const db = await this.readDb();
     return db.books.find((b) => b.slug === slug) ?? null;
@@ -109,6 +121,11 @@ export class LocalJsonRepository implements AppRepository {
       ? db.combos
       : db.combos.filter((c) => c.status === "published" || c.status === "coming_soon");
     return [...filtered].sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
+  async getComboById(id: string): Promise<ComboRecord | null> {
+    const db = await this.readDb();
+    return db.combos.find((c) => c.id === id) ?? null;
   }
 
   async getComboBySlug(slug: string): Promise<ComboRecord | null> {
@@ -130,11 +147,97 @@ export class LocalJsonRepository implements AppRepository {
       .sort((a, b) => a.sortOrder - b.sortOrder);
   }
 
+  async getPricingPlanById(id: string): Promise<PricingPlanRecord | null> {
+    const db = await this.readDb();
+    return db.pricingPlans.find((p) => p.id === id) ?? null;
+  }
+
   async listOrdersByUser(userId: string): Promise<OrderRecord[]> {
     const db = await this.readDb();
     return db.orders
       .filter((o) => o.userId === userId)
       .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  }
+
+  async listAllOrders(): Promise<OrderRecord[]> {
+    const db = await this.readDb();
+    return [...db.orders].sort(
+      (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)
+    );
+  }
+
+  async getOrderById(id: string): Promise<OrderRecord | null> {
+    const db = await this.readDb();
+    return db.orders.find((o) => o.id === id) ?? null;
+  }
+
+  async getOrderByCode(orderCode: string): Promise<OrderRecord | null> {
+    const db = await this.readDb();
+    const norm = orderCode.trim().toUpperCase();
+    return db.orders.find((o) => o.orderCode.toUpperCase() === norm) ?? null;
+  }
+
+  async createOrder(order: OrderRecord): Promise<OrderRecord> {
+    return this.runExclusive(async () => {
+      const db = await this.readDb();
+      db.orders.push(order);
+      await this.writeDb(db);
+      return order;
+    });
+  }
+
+  async updateOrder(
+    orderId: string,
+    patch: Partial<OrderRecord>
+  ): Promise<OrderRecord | null> {
+    return this.runExclusive(async () => {
+      const db = await this.readDb();
+      const idx = db.orders.findIndex((o) => o.id === orderId);
+      if (idx < 0) return null;
+      const updated = { ...db.orders[idx], ...patch };
+      db.orders[idx] = updated;
+      await this.writeDb(db);
+      return updated;
+    });
+  }
+
+  async expireStaleOrdersForUser(userId: string, nowIso: string): Promise<number> {
+    return this.runExclusive(async () => {
+      const db = await this.readDb();
+      const nowMs = Date.parse(nowIso);
+      let changed = 0;
+      for (const order of db.orders) {
+        if (
+          order.userId === userId &&
+          order.status === "pending" &&
+          Date.parse(order.expiresAt) <= nowMs
+        ) {
+          order.status = "expired";
+          changed += 1;
+        }
+      }
+      if (changed > 0) {
+        await this.writeDb(db);
+      }
+      return changed;
+    });
+  }
+
+  async countRejectedOrdersSince(userId: string, sinceIso: string): Promise<number> {
+    const db = await this.readDb();
+    const sinceMs = Date.parse(sinceIso);
+    return db.orders.filter(
+      (o) =>
+        o.userId === userId &&
+        o.status === "rejected_unpaid" &&
+        o.rejectedAt !== null &&
+        Date.parse(o.rejectedAt) >= sinceMs
+    ).length;
+  }
+
+  async listAllProfiles(): Promise<ProfileRecord[]> {
+    const db = await this.readDb();
+    return [...db.profiles];
   }
 
   async getProfileByEmail(email: string): Promise<ProfileRecord | null> {
@@ -188,9 +291,337 @@ export class LocalJsonRepository implements AppRepository {
     });
   }
 
-  async listEntitlementsByUser(userId: string): Promise<EntitlementRecord[]> {
+  async listEntitlementsByUser(
+    userId: string,
+    options?: { includeRevoked?: boolean }
+  ): Promise<EntitlementRecord[]> {
     const db = await this.readDb();
-    return db.entitlements.filter((e) => e.userId === userId && e.revokedAt === null);
+    return db.entitlements.filter(
+      (e) => e.userId === userId && (options?.includeRevoked || e.revokedAt === null)
+    );
+  }
+
+  async listEntitlementLogsByUser(userId: string): Promise<EntitlementLogRecord[]> {
+    const db = await this.readDb();
+    return (db.entitlementLogs ?? [])
+      .filter((l) => l.userId === userId)
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  }
+
+  async confirmOrderAtomic(params: {
+    orderId: string;
+    actorId: string | null;
+    nowIso: string;
+  }): Promise<{
+    order: OrderRecord;
+    alreadyConfirmed: boolean;
+    grantedBookIds: string[];
+  }> {
+    return this.runExclusive(async () => {
+      const db = await this.readDb();
+      const orderIdx = db.orders.findIndex((o) => o.id === params.orderId);
+      if (orderIdx < 0) {
+        throw new AppApiError(404, "NOT_FOUND", "Không tìm thấy đơn hàng.");
+      }
+
+      const order = db.orders[orderIdx];
+      if (order.status === "confirmed") {
+        return { order, alreadyConfirmed: true, grantedBookIds: [] };
+      }
+
+      if (order.status !== "pending" && order.status !== "reported_paid") {
+        throw new AppApiError(
+          409,
+          "INVALID_STATE_TRANSITION",
+          `Không thể duyệt đơn đang ở trạng thái "${order.status}".`
+        );
+      }
+
+      let targetBookIds: string[] = [];
+      if (order.targetType === "book" && order.bookId) {
+        targetBookIds = [order.bookId];
+      } else if (order.targetType === "combo" && order.comboId) {
+        const combo = db.combos.find((c) => c.id === order.comboId);
+        if (!combo) {
+          throw new AppApiError(404, "NOT_FOUND", "Không tìm thấy Combo của đơn hàng.");
+        }
+        targetBookIds = [...combo.bookIds];
+      }
+
+      const logs = db.entitlementLogs ?? [];
+      const nowDate = new Date(params.nowIso);
+
+      for (const bookId of targetBookIds) {
+        const existingIdx = db.entitlements.findIndex(
+          (e) => e.userId === order.userId && e.bookId === bookId
+        );
+        const existing = existingIdx >= 0 ? db.entitlements[existingIdx] : null;
+
+        const newExpiresAt = computeNewExpiresAt({
+          hasExisting: Boolean(existing),
+          previousExpiresAt: existing?.expiresAt ?? null,
+          previousRevokedAt: existing?.revokedAt ?? null,
+          durationDays: order.snapshotDurationDays,
+          now: nowDate,
+        });
+
+        let action: EntitlementLogAction = "grant";
+        if (existing) {
+          if (existing.revokedAt !== null) {
+            action = "restore";
+          } else if (newExpiresAt === null && existing.expiresAt !== null) {
+            action = "upgrade_lifetime";
+          } else {
+            action = "extend";
+          }
+        }
+
+        let entitlementId: string;
+        if (existingIdx >= 0) {
+          entitlementId = existing!.id;
+          db.entitlements[existingIdx] = {
+            ...existing!,
+            expiresAt: newExpiresAt,
+            revokedAt: null,
+            sourceOrderId: order.id,
+            updatedAt: params.nowIso,
+          };
+        } else {
+          entitlementId = crypto.randomUUID();
+          db.entitlements.push({
+            id: entitlementId,
+            userId: order.userId,
+            bookId,
+            expiresAt: newExpiresAt,
+            revokedAt: null,
+            sourceOrderId: order.id,
+            updatedAt: params.nowIso,
+          });
+        }
+
+        logs.push({
+          id: crypto.randomUUID(),
+          entitlementId,
+          userId: order.userId,
+          bookId,
+          orderId: order.id,
+          actorId: params.actorId,
+          action,
+          previousExpiresAt: existing?.expiresAt ?? null,
+          newExpiresAt,
+          note: `Duyệt đơn ${order.orderCode}`,
+          createdAt: params.nowIso,
+        });
+      }
+
+      const updatedOrder: OrderRecord = {
+        ...order,
+        status: "confirmed",
+        confirmedAt: params.nowIso,
+        confirmedBy: params.actorId,
+      };
+      db.orders[orderIdx] = updatedOrder;
+      db.entitlementLogs = logs;
+
+      await this.writeDb(db);
+      return {
+        order: updatedOrder,
+        alreadyConfirmed: false,
+        grantedBookIds: targetBookIds,
+      };
+    });
+  }
+
+  async adjustEntitlementManual(params: {
+    userId: string;
+    bookId: string;
+    actorId: string;
+    action: "extend" | "upgrade_lifetime" | "revoke";
+    days?: number;
+    note?: string;
+    nowIso: string;
+  }): Promise<EntitlementRecord> {
+    return this.runExclusive(async () => {
+      const db = await this.readDb();
+      const existingIdx = db.entitlements.findIndex(
+        (e) => e.userId === params.userId && e.bookId === params.bookId
+      );
+      const existing = existingIdx >= 0 ? db.entitlements[existingIdx] : null;
+      const logs = db.entitlementLogs ?? [];
+
+      let nextExpiresAt: string | null = existing?.expiresAt ?? null;
+      let nextRevokedAt: string | null = null;
+      let logAction: EntitlementLogAction = params.action;
+
+      if (params.action === "revoke") {
+        if (!existing) {
+          throw new AppApiError(404, "NOT_FOUND", "Học viên chưa có quyền đọc cuốn sách này.");
+        }
+        nextRevokedAt = params.nowIso;
+      } else if (params.action === "upgrade_lifetime") {
+        nextExpiresAt = null;
+        nextRevokedAt = null;
+        if (!existing) logAction = "grant";
+      } else {
+        const days = params.days ?? 30;
+        nextExpiresAt = computeNewExpiresAt({
+          hasExisting: Boolean(existing),
+          previousExpiresAt: existing?.expiresAt ?? null,
+          previousRevokedAt: existing?.revokedAt ?? null,
+          durationDays: days,
+          now: new Date(params.nowIso),
+        });
+        nextRevokedAt = null;
+        if (!existing) logAction = "grant";
+        else if (existing.revokedAt !== null) logAction = "restore";
+      }
+
+      let record: EntitlementRecord;
+      if (existingIdx >= 0) {
+        record = {
+          ...existing!,
+          expiresAt: nextExpiresAt,
+          revokedAt: nextRevokedAt,
+          updatedAt: params.nowIso,
+        };
+        db.entitlements[existingIdx] = record;
+      } else {
+        record = {
+          id: crypto.randomUUID(),
+          userId: params.userId,
+          bookId: params.bookId,
+          expiresAt: nextExpiresAt,
+          revokedAt: null,
+          sourceOrderId: null,
+          updatedAt: params.nowIso,
+        };
+        db.entitlements.push(record);
+      }
+
+      logs.push({
+        id: crypto.randomUUID(),
+        entitlementId: record.id,
+        userId: params.userId,
+        bookId: params.bookId,
+        orderId: null,
+        actorId: params.actorId,
+        action: logAction,
+        previousExpiresAt: existing?.expiresAt ?? null,
+        newExpiresAt: nextExpiresAt,
+        note: params.note ?? null,
+        createdAt: params.nowIso,
+      });
+      db.entitlementLogs = logs;
+
+      await this.writeDb(db);
+      return record;
+    });
+  }
+
+  async upsertBookAdmin(input: {
+    id?: string;
+    seriesId: string;
+    slug: string;
+    title: string;
+    subtitle?: string | null;
+    author?: string;
+    coverUrl?: string;
+    status: ProductStatus;
+    mdxVersion?: string;
+    summary?: string | null;
+    sortOrder?: number;
+  }): Promise<BookRecord> {
+    return this.runExclusive(async () => {
+      const db = await this.readDb();
+      const idx = input.id
+        ? db.books.findIndex((b) => b.id === input.id)
+        : db.books.findIndex((b) => b.slug === input.slug);
+
+      if (idx >= 0) {
+        const cur = db.books[idx];
+        const updated: BookRecord = {
+          ...cur,
+          seriesId: input.seriesId,
+          slug: input.slug,
+          title: input.title,
+          subtitle: input.subtitle !== undefined ? input.subtitle : cur.subtitle,
+          author: input.author ?? cur.author,
+          coverUrl: input.coverUrl ?? cur.coverUrl,
+          status: input.status,
+          mdxVersion: input.mdxVersion ?? cur.mdxVersion,
+          summary: input.summary !== undefined ? input.summary : cur.summary,
+          sortOrder: input.sortOrder ?? cur.sortOrder,
+        };
+        db.books[idx] = updated;
+        await this.writeDb(db);
+        return updated;
+      }
+
+      const created: BookRecord = {
+        id: input.id ?? `book-${crypto.randomUUID().slice(0, 8)}`,
+        seriesId: input.seriesId,
+        slug: input.slug,
+        title: input.title,
+        subtitle: input.subtitle ?? null,
+        author: input.author ?? "Ban Biên Tập FastDocs",
+        coverUrl: input.coverUrl ?? "/covers/book-placeholder.webp",
+        status: input.status,
+        mdxVersion: input.mdxVersion ?? "1.0.0",
+        summary: input.summary ?? null,
+        sortOrder: input.sortOrder ?? db.books.length + 1,
+      };
+      db.books.push(created);
+      await this.writeDb(db);
+      return created;
+    });
+  }
+
+  async upsertComboAdmin(input: {
+    id?: string;
+    slug: string;
+    title: string;
+    description?: string | null;
+    status: ProductStatus;
+    bookIds: string[];
+    sortOrder?: number;
+  }): Promise<ComboRecord> {
+    return this.runExclusive(async () => {
+      const db = await this.readDb();
+      const idx = input.id
+        ? db.combos.findIndex((c) => c.id === input.id)
+        : db.combos.findIndex((c) => c.slug === input.slug);
+
+      if (idx >= 0) {
+        const cur = db.combos[idx];
+        const updated: ComboRecord = {
+          ...cur,
+          slug: input.slug,
+          title: input.title,
+          description:
+            input.description !== undefined ? input.description : cur.description,
+          status: input.status,
+          bookIds: input.bookIds,
+          sortOrder: input.sortOrder ?? cur.sortOrder,
+        };
+        db.combos[idx] = updated;
+        await this.writeDb(db);
+        return updated;
+      }
+
+      const created: ComboRecord = {
+        id: input.id ?? `combo-${crypto.randomUUID().slice(0, 8)}`,
+        slug: input.slug,
+        title: input.title,
+        description: input.description ?? null,
+        coverUrl: null,
+        status: input.status,
+        bookIds: input.bookIds,
+        sortOrder: input.sortOrder ?? db.combos.length + 1,
+      };
+      db.combos.push(created);
+      await this.writeDb(db);
+      return created;
+    });
   }
 
   async listActiveSessionsByUser(userId: string): Promise<ActiveSessionRecord[]> {

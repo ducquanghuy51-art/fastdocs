@@ -2,14 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useMemo, useState } from "react";
-import type { PricingPlanRecord } from "@/lib/repositories/types";
+import { ClientApiError, apiFetch } from "@/lib/api/client";
+import type { OrderRecord, PricingPlanRecord } from "@/lib/repositories/types";
 
 interface BookPurchaseContextValue {
   plans: PricingPlanRecord[];
   selectedPlan: PricingPlanRecord | null;
   setSelectedPlanId: (id: string) => void;
   buyNotice: string | null;
-  handleBuyClick: () => void;
+  buyError: string | null;
+  submitting: boolean;
+  handleBuyClick: () => Promise<void>;
   isComingSoon: boolean;
   readTrialHref: string | null;
 }
@@ -32,28 +35,55 @@ export function BookPurchaseProvider({
   readTrialHref: string | null;
 }) {
   const router = useRouter();
-  const defaultPlan =
-    plans.find((p) => p.isRecommended) ?? plans[0] ?? null;
+  const defaultPlan = plans.find((p) => p.isRecommended) ?? plans[0] ?? null;
 
-  const [selectedPlanId, setSelectedPlanId] = useState<string>(
-    defaultPlan?.id ?? ""
-  );
+  const [selectedPlanId, setSelectedPlanId] = useState<string>(defaultPlan?.id ?? "");
   const [buyNotice, setBuyNotice] = useState<string | null>(null);
+  const [buyError, setBuyError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const selectedPlan = useMemo(
     () => plans.find((p) => p.id === selectedPlanId) ?? defaultPlan,
     [plans, selectedPlanId, defaultPlan]
   );
 
-  function handleBuyClick() {
-    if (isComingSoon || !selectedPlan) return;
+  async function handleBuyClick() {
+    if (isComingSoon || !selectedPlan || submitting) return;
     if (!isAuthenticated) {
       router.push(`/login?next=${encodeURIComponent(currentPath)}`);
       return;
     }
-    setBuyNotice(
-      `Đã chọn gói "${selectedPlan.label}". Luồng tạo đơn & mã VietQR sẽ được kích hoạt ở Mốc M3.`
-    );
+
+    setSubmitting(true);
+    setBuyError(null);
+    setBuyNotice(null);
+
+    try {
+      const data = await apiFetch<{ order: OrderRecord; vietqrUrl: string }>(
+        "/api/orders",
+        {
+          method: "POST",
+          body: JSON.stringify({ planId: selectedPlan.id }),
+        }
+      );
+      router.push(`/checkout/${data.order.id}`);
+    } catch (err) {
+      if (err instanceof ClientApiError) {
+        if (err.code === "UNAUTHENTICATED" || err.code === "DEVICE_REVOKED") {
+          router.push(
+            `/login?next=${encodeURIComponent(currentPath)}${
+              err.code === "DEVICE_REVOKED" ? "&reason=device_revoked" : ""
+            }`
+          );
+          return;
+        }
+        setBuyError(err.message);
+      } else {
+        setBuyError("Không thể khởi tạo đơn hàng. Vui lòng thử lại.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -63,6 +93,8 @@ export function BookPurchaseProvider({
         selectedPlan,
         setSelectedPlanId,
         buyNotice,
+        buyError,
+        submitting,
         handleBuyClick,
         isComingSoon,
         readTrialHref,

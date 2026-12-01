@@ -14,6 +14,8 @@ export function PlanSelector({ title = "CHỌN GÓI THỜI HẠN" }: { title?: s
     selectedPlan,
     setSelectedPlanId,
     buyNotice,
+    buyError,
+    submitting,
     handleBuyClick,
     isComingSoon,
     readTrialHref,
@@ -115,15 +117,32 @@ export function PlanSelector({ title = "CHỌN GÓI THỜI HẠN" }: { title?: s
 
           <button
             type="button"
+            disabled={submitting}
             onClick={handleBuyClick}
-            className="mt-4 min-h-[44px] w-full rounded-md px-4 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
+            className="mt-4 min-h-[44px] w-full rounded-md px-4 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
             style={{
               backgroundColor: "var(--store-accent)",
               color: "var(--store-on-accent)",
             }}
           >
-            Mua ngay {selectedPlan ? `· ${formatVnd(selectedPlan.priceVnd)}` : ""}
+            {submitting
+              ? "Đang tạo đơn VietQR..."
+              : `Mua ngay ${selectedPlan ? `· ${formatVnd(selectedPlan.priceVnd)}` : ""}`}
           </button>
+
+          {buyError && (
+            <p
+              role="alert"
+              className="mt-3 rounded border px-3 py-2 text-xs"
+              style={{
+                backgroundColor: "var(--sem-err-bg)",
+                color: "var(--sem-err-text)",
+                borderColor: "var(--store-border)",
+              }}
+            >
+              {buyError}
+            </p>
+          )}
 
           {readTrialHref && (
             <Link

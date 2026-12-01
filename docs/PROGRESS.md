@@ -8,7 +8,7 @@ Quy tắc chuyển trạng thái: **Chỉ chuyển sang `Đã duyệt` sau khi h
 ## 1. Tổng quan trạng thái
 
 - **Giai đoạn 0 — Hồ sơ Thiết kế, Kế hoạch & Quy chuẩn**: `Hoàn thành` — **Đã chốt chính thức phong cách [`Editorial Spark`](./design/03-editorial-spark-governance.md)**.
-- **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `2 / 6 mốc đã duyệt` (M0, M1 đã duyệt; M2 đang chờ nghiệm thu; M3–M5 chưa bắt đầu).
+- **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `3 / 6 mốc đã duyệt` (M0, M1, M2 đã duyệt; M3 đang chờ nghiệm thu; M4–M5 chưa bắt đầu).
 
 ---
 
@@ -41,8 +41,8 @@ Quy ước trạng thái: `Chưa bắt đầu` · `Đang thực hiện` · `Ch�
 |---|---|---|---|---|---|---|
 | **M0** | Nền móng Next.js trên NTFS `C:\Projects\fastdocs`, Git, `0001_init.sql`, `mock-books/`, `LocalJsonRepository` | [plan-m0](./plans/plan-m0_2026-12-01_nen-mong-va-mock-data.md) | `Đã duyệt` | 2026-12-01 | `7704d55` | — |
 | **M1** | Auth 3 phương thức & Giới hạn thiết bị (`2` user / `5` admin), thanh chuyển user test | [plan-m1](./plans/plan-m1_2026-12-01_auth-va-gioi-han-thiet-bi.md) | `Đã duyệt` | 2026-12-01 | `1b7cf80` | — |
-| **M2** | Cửa hàng Dual Theme (Sáng/Tối), bìa `17:24`, Chi tiết sách + `StickyBuyBar`, Combo, `/library` | [plan-m2](./plans/plan-m2_2026-12-01_cua-hang-va-tu-sach.md) | `Chờ nghiệm thu` | 2026-12-01 | — | — |
-| **M3** | Mua ngay, VietQR (tải QR + polling + 3 hàng rào), Telegram Bot, `/admin/*` Mobile-first | [plan-m3](./plans/plan-m3_2026-12-01_vietqr-telegram-va-admin.md) | `Chưa bắt đầu` | — | — | — |
+| **M2** | Cửa hàng Dual Theme (Sáng/Tối), bìa `17:24`, Chi tiết sách + `StickyBuyBar`, Combo, `/library` | [plan-m2](./plans/plan-m2_2026-12-01_cua-hang-va-tu-sach.md) | `Đã duyệt` | 2026-12-01 | `4b51e1b` | — |
+| **M3** | Mua ngay, VietQR (tải QR + polling + 3 hàng rào), Telegram Bot, `/admin/*` Mobile-first | [plan-m3](./plans/plan-m3_2026-12-01_vietqr-telegram-va-admin.md) | `Chờ nghiệm thu` | 2026-12-01 | — | — |
 | **M4** | `ReaderBridge` + `MockLessonRenderer` (KaTeX, `giay`/`sepia`/`dem`), Paywall, Watermark, chặn copy, nối Supabase | [plan-m4](./plans/plan-m4_2026-12-01_trinh-doc-bao-mat-va-supabase.md) | `Chưa bắt đầu` | — | — | — |
 | **M5** | Kiểm thử 3 tầng (`vitest` + API + điện thoại thật), Resend SMTP, Sentry, Deploy Vercel `sin1` | [plan-m5](./plans/plan-m5_2026-12-01_kiem-thu-3-tang-va-deploy.md) | `Chưa bắt đầu` | — | — | — |
 
@@ -70,11 +70,11 @@ Quy ước trạng thái: `Chưa bắt đầu` · `Đang thực hiện` · `Ch�
 - [x] Trang `/library` 3 tab (*Sách của tôi*, *Lịch sử đơn hàng*, *Thiết bị x/2*).
 
 ### M3. VietQR, Telegram & `/admin`
-- [ ] Máy trạng thái 6 trạng thái + Lazy Expiration 24 giờ + mã đơn `FDxxxxxx` + học viên tự hủy đơn `pending`.
-- [ ] Trang `/checkout/[orderId]` (Distraction-free, proxy tải ảnh QR, polling nhẹ 15–20s, 3 hàng rào chống báo CK giả).
-- [ ] Hook thông báo Telegram Bot chịu lỗi (timeout 3 giây).
-- [ ] Toàn bộ khu vực `/admin/*` (đơn hàng Mobile-first, sách + đồng bộ manifest, combo, cấp/gia hạn/thu hồi quyền thủ công).
-- [ ] Test độc lập cho idempotency duyệt đơn 2 lần, cộng dồn ngày, bảo toàn Trọn đời, 3 hàng rào chống báo giả.
+- [x] Máy trạng thái 6 trạng thái + Lazy Expiration 24 giờ + mã đơn `FDxxxxxx` + học viên tự hủy đơn `pending`.
+- [x] Trang `/checkout/[orderId]` (Distraction-free, proxy tải ảnh QR, polling nhẹ 15–20s, 3 hàng rào chống báo CK giả).
+- [x] Hook thông báo Telegram Bot chịu lỗi (timeout 3 giây).
+- [x] Toàn bộ khu vực `/admin/*` (đơn hàng Mobile-first, sách + đồng bộ manifest, combo, cấp/gia hạn/thu hồi quyền thủ công).
+- [x] Test độc lập cho idempotency duyệt đơn 2 lần, cộng dồn ngày, bảo toàn Trọn đời, 3 hàng rào chống báo giả.
 
 ### M4. Trình đọc, Bảo mật & Supabase
 - [ ] `ReaderBridge` + `MockLessonRenderer` tích hợp **KaTeX** + 3 chủ đề `giay`/`sepia`/`dem` (`FOUC = 0`).
