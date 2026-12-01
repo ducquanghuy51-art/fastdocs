@@ -8,6 +8,7 @@ import type {
   ComboRecord,
   EntitlementRecord,
   LocalDbSchema,
+  OrderRecord,
   PricingPlanRecord,
   ProfileRecord,
   SeriesRecord,
@@ -110,6 +111,11 @@ export class LocalJsonRepository implements AppRepository {
     return [...filtered].sort((a, b) => a.sortOrder - b.sortOrder);
   }
 
+  async getComboBySlug(slug: string): Promise<ComboRecord | null> {
+    const db = await this.readDb();
+    return db.combos.find((c) => c.slug === slug) ?? null;
+  }
+
   async listPricingPlansForBook(bookId: string): Promise<PricingPlanRecord[]> {
     const db = await this.readDb();
     return db.pricingPlans
@@ -122,6 +128,13 @@ export class LocalJsonRepository implements AppRepository {
     return db.pricingPlans
       .filter((p) => p.comboId === comboId && p.isActive)
       .sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
+  async listOrdersByUser(userId: string): Promise<OrderRecord[]> {
+    const db = await this.readDb();
+    return db.orders
+      .filter((o) => o.userId === userId)
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   }
 
   async getProfileByEmail(email: string): Promise<ProfileRecord | null> {

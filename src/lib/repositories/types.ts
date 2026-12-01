@@ -127,8 +127,10 @@ export interface AppRepository {
   listBooks(options?: { includeDraft?: boolean }): Promise<BookRecord[]>;
   getBookBySlug(slug: string): Promise<BookRecord | null>;
   listCombos(options?: { includeDraft?: boolean }): Promise<ComboRecord[]>;
+  getComboBySlug(slug: string): Promise<ComboRecord | null>;
   listPricingPlansForBook(bookId: string): Promise<PricingPlanRecord[]>;
   listPricingPlansForCombo(comboId: string): Promise<PricingPlanRecord[]>;
+  listOrdersByUser(userId: string): Promise<OrderRecord[]>;
   getProfileByEmail(email: string): Promise<ProfileRecord | null>;
   getProfileById(id: string): Promise<ProfileRecord | null>;
   upsertProfile(input: {

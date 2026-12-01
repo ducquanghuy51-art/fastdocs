@@ -1,7 +1,7 @@
 # Kế hoạch Triển khai Mốc M1: Auth & Giới hạn thiết bị (`FastDocs`)
 
 - **Ngày lập**: 2026-12-01
-- **Trạng thái**: `Chờ nghiệm thu`
+- **Trạng thái**: `Đã duyệt`
 - **Tài liệu đối chiếu bắt buộc**: [03-frontend-architecture.md](../specs/03-frontend-architecture.md), [04-backend-api.md](../specs/04-backend-api.md), [AGENTS.md](../../AGENTS.md)
 
 ---
@@ -32,6 +32,6 @@ Hoàn thiện luồng đăng nhập/đăng ký 3 phương thức (Email + mật 
    - Test tự xóa thiết bị cũ qua `DELETE /api/sessions/[id]` và chặn xóa thiết bị của người khác (`403`).
 
 ## 3. Tiêu chí nghiệm thu M1
-- [ ] `npm run typecheck`, `npm run test`, `npm run build` đều xanh.
-- [ ] Kiểm thử trên trình duyệt (Desktop & Mobile `375px`): chuyển đổi qua lại giữa 3 vai trò bằng `MockRoleSwitcher`, thử mô phỏng 3 trình duyệt/cookie khác nhau xác nhận thiết bị cũ bị báo `DEVICE_REVOKED`.
-- [ ] Commit sạch song ngữ Anh–Việt và được người dùng xác nhận đạt M1.
+- [x] `npm run typecheck`, `npm run test`, `npm run build` đều xanh.
+- [x] Kiểm thử trên trình duyệt (Desktop & Mobile `375px`): chuyển đổi qua lại giữa 3 vai trò bằng `MockRoleSwitcher`, thử mô phỏng 3 trình duyệt/cookie khác nhau xác nhận thiết bị cũ bị báo `DEVICE_REVOKED`.
+- [x] Commit sạch song ngữ Anh–Việt và được người dùng xác nhận đạt M1.

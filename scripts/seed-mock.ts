@@ -6,6 +6,11 @@ import type { LocalDbSchema } from "../src/lib/repositories/types";
  * Tạo bộ dữ liệu mock chuẩn cho FastDocs (4 series, book-01 published, 3 sách coming_soon, 2 combo, 3 tài khoản)
  */
 export function buildMockSeedData(nowIso = new Date().toISOString()): LocalDbSchema {
+  const baseMs = Date.parse(nowIso);
+  const fiveDaysLaterIso = new Date(baseMs + 5 * 24 * 60 * 60 * 1000).toISOString();
+  const oneDayAgoIso = new Date(baseMs - 24 * 60 * 60 * 1000).toISOString();
+  const expiresAtSampleIso = new Date(baseMs - 60 * 60 * 1000).toISOString();
+
   return {
     profiles: [
       {
@@ -189,8 +194,40 @@ export function buildMockSeedData(nowIso = new Date().toISOString()): LocalDbSch
         sortOrder: 1,
       },
     ],
-    orders: [],
-    entitlements: [],
+    orders: [
+      {
+        id: "order-sample-001",
+        orderCode: "FD7A9M2K",
+        userId: "user-student-001",
+        pricingPlanId: "plan-b01-90d",
+        targetType: "book",
+        bookId: "book-01",
+        comboId: null,
+        snapshotTitle: "Lý thuyết Đồ thị ứng dụng trong Olympic",
+        snapshotPlanLabel: "90 ngày",
+        snapshotDurationDays: 90,
+        amountVnd: 179000,
+        status: "confirmed",
+        reportedPaidAt: oneDayAgoIso,
+        confirmedAt: oneDayAgoIso,
+        confirmedBy: "user-admin-001",
+        rejectedAt: null,
+        rejectionReason: null,
+        expiresAt: expiresAtSampleIso,
+        createdAt: oneDayAgoIso,
+      },
+    ],
+    entitlements: [
+      {
+        id: "ent-sample-001",
+        userId: "user-student-001",
+        bookId: "book-01",
+        expiresAt: fiveDaysLaterIso,
+        revokedAt: null,
+        sourceOrderId: "order-sample-001",
+        updatedAt: nowIso,
+      },
+    ],
     activeSessions: [],
   };
 }

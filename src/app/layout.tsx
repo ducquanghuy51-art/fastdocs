@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, EB_Garamond, JetBrains_Mono } from "next/font/google";
+import { cookies } from "next/headers";
 import { MockRoleSwitcherHost } from "@/components/dev/MockRoleSwitcherHost";
 import "./globals.css";
 
@@ -32,15 +33,19 @@ export const metadata: Metadata = {
     "Nền tảng sách điện tử tương tác chuẩn Editorial Spark dành cho học sinh chuyên Toán, Olympic và STEM.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cookieStore = await cookies();
+  const rawTheme = cookieStore.get("fd_store_theme")?.value;
+  const storeTheme = rawTheme === "dark" ? "dark" : "light";
+
   return (
     <html
       lang="vi"
-      data-store-theme="light"
+      data-store-theme={storeTheme}
       className={`${ebGaramond.variable} ${beVietnamPro.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased">

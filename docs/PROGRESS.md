@@ -8,7 +8,7 @@ Quy tắc chuyển trạng thái: **Chỉ chuyển sang `Đã duyệt` sau khi h
 ## 1. Tổng quan trạng thái
 
 - **Giai đoạn 0 — Hồ sơ Thiết kế, Kế hoạch & Quy chuẩn**: `Hoàn thành` — **Đã chốt chính thức phong cách [`Editorial Spark`](./design/03-editorial-spark-governance.md)**.
-- **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `1 / 6 mốc đã duyệt` (M0 đã duyệt; M1 đang chờ nghiệm thu; M2–M5 chưa bắt đầu).
+- **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `2 / 6 mốc đã duyệt` (M0, M1 đã duyệt; M2 đang chờ nghiệm thu; M3–M5 chưa bắt đầu).
 
 ---
 
@@ -40,8 +40,8 @@ Quy ước trạng thái: `Chưa bắt đầu` · `Đang thực hiện` · `Ch�
 | Mốc | Nội dung chính | Kế hoạch chi tiết | Trạng thái | Ngày hoàn thành | Commit | File Review |
 |---|---|---|---|---|---|---|
 | **M0** | Nền móng Next.js trên NTFS `C:\Projects\fastdocs`, Git, `0001_init.sql`, `mock-books/`, `LocalJsonRepository` | [plan-m0](./plans/plan-m0_2026-12-01_nen-mong-va-mock-data.md) | `Đã duyệt` | 2026-12-01 | `7704d55` | — |
-| **M1** | Auth 3 phương thức & Giới hạn thiết bị (`2` user / `5` admin), thanh chuyển user test | [plan-m1](./plans/plan-m1_2026-12-01_auth-va-gioi-han-thiet-bi.md) | `Chờ nghiệm thu` | 2026-12-01 | — | — |
-| **M2** | Cửa hàng Dual Theme (Sáng/Tối), bìa `17:24`, Chi tiết sách + `StickyBuyBar`, Combo, `/library` | [plan-m2](./plans/plan-m2_2026-12-01_cua-hang-va-tu-sach.md) | `Chưa bắt đầu` | — | — | — |
+| **M1** | Auth 3 phương thức & Giới hạn thiết bị (`2` user / `5` admin), thanh chuyển user test | [plan-m1](./plans/plan-m1_2026-12-01_auth-va-gioi-han-thiet-bi.md) | `Đã duyệt` | 2026-12-01 | `1b7cf80` | — |
+| **M2** | Cửa hàng Dual Theme (Sáng/Tối), bìa `17:24`, Chi tiết sách + `StickyBuyBar`, Combo, `/library` | [plan-m2](./plans/plan-m2_2026-12-01_cua-hang-va-tu-sach.md) | `Chờ nghiệm thu` | 2026-12-01 | — | — |
 | **M3** | Mua ngay, VietQR (tải QR + polling + 3 hàng rào), Telegram Bot, `/admin/*` Mobile-first | [plan-m3](./plans/plan-m3_2026-12-01_vietqr-telegram-va-admin.md) | `Chưa bắt đầu` | — | — | — |
 | **M4** | `ReaderBridge` + `MockLessonRenderer` (KaTeX, `giay`/`sepia`/`dem`), Paywall, Watermark, chặn copy, nối Supabase | [plan-m4](./plans/plan-m4_2026-12-01_trinh-doc-bao-mat-va-supabase.md) | `Chưa bắt đầu` | — | — | — |
 | **M5** | Kiểm thử 3 tầng (`vitest` + API + điện thoại thật), Resend SMTP, Sentry, Deploy Vercel `sin1` | [plan-m5](./plans/plan-m5_2026-12-01_kiem-thu-3-tang-va-deploy.md) | `Chưa bắt đầu` | — | — | — |
@@ -64,10 +64,10 @@ Quy ước trạng thái: `Chưa bắt đầu` · `Đang thực hiện` · `Ch�
 - [x] Unit/Integration tests độc lập cho giới hạn thiết bị và `DEVICE_REVOKED`.
 
 ### M2. Cửa hàng & Tủ sách
-- [ ] Dual Theme Sáng/Tối (`--store-*`) + cookie `fd_store_theme` (`FOUC = 0`).
-- [ ] Trang chủ `/`, Danh mục `/books`, `/combos` (hỗ trợ `coming_soon` và bộ lọc URL `searchParams`).
-- [ ] Chi tiết sách `/books/[slug]` (thông số định lượng, mục lục 3 tầng, `PlanSelector` đồng bộ `StickyBuyBar` mobile, bìa `17:24`).
-- [ ] Trang `/library` 3 tab (*Sách của tôi*, *Lịch sử đơn hàng*, *Thiết bị x/2*).
+- [x] Dual Theme Sáng/Tối (`--store-*`) + cookie `fd_store_theme` (`FOUC = 0`).
+- [x] Trang chủ `/`, Danh mục `/books`, `/combos` (hỗ trợ `coming_soon` và bộ lọc URL `searchParams`).
+- [x] Chi tiết sách `/books/[slug]` (thông số định lượng, mục lục 3 tầng, `PlanSelector` đồng bộ `StickyBuyBar` mobile, bìa `17:24`).
+- [x] Trang `/library` 3 tab (*Sách của tôi*, *Lịch sử đơn hàng*, *Thiết bị x/2*).
 
 ### M3. VietQR, Telegram & `/admin`
 - [ ] Máy trạng thái 6 trạng thái + Lazy Expiration 24 giờ + mã đơn `FDxxxxxx` + học viên tự hủy đơn `pending`.
