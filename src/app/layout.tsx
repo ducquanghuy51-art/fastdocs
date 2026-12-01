@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, EB_Garamond, JetBrains_Mono } from "next/font/google";
 import { cookies } from "next/headers";
+import Script from "next/script";
 import { MockRoleSwitcherHost } from "@/components/dev/MockRoleSwitcherHost";
 import "./globals.css";
 
@@ -51,6 +52,9 @@ export default async function RootLayout({
       <body className="min-h-screen antialiased">
         {children}
         <MockRoleSwitcherHost />
+        {process.env.VERCEL === "1" && (
+          <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
+        )}
       </body>
     </html>
   );

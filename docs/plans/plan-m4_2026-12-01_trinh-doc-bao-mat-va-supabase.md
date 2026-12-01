@@ -1,7 +1,7 @@
 # Kế hoạch Triển khai Mốc M4: Trình đọc, Bảo mật & Supabase (`FastDocs`)
 
 - **Ngày lập**: 2026-12-01
-- **Trạng thái**: `Chờ nghiệm thu`
+- **Trạng thái**: `Đã duyệt`
 - **Tài liệu đối chiếu bắt buộc**: [02-ui-ux-design.md](../specs/02-ui-ux-design.md), [03-frontend-architecture.md](../specs/03-frontend-architecture.md), [05-database-design.md](../specs/05-database-design.md), [06-content-and-security.md](../specs/06-content-and-security.md)
 
 ---
@@ -33,6 +33,6 @@ Xây dựng phòng đọc `(reader)/` theo chuẩn `co-dien` (`giay`/`sepia`/`de
    - Test `GET /api/media/...` và `GET /api/interactive/...` trả `401`/`403` với nội dung trả phí khi chưa mua.
 
 ## 3. Tiêu chí nghiệm thu M4
-- [ ] `npm run typecheck`, `npm run test`, `npm run test:style`, `npm run build` đều xanh.
-- [ ] Kiểm thử trên trình duyệt (Desktop `1280px` & Mobile `375px`): `(reader)` cô lập hoàn toàn khỏi `StoreHeader`/`StoreFooter` và `--store-*`, chỉ dùng `ReaderToolbar` `52px` và `--book-*` (`giay`/`sepia`/`dem`); Chương 1 đọc thử không cần login; sang Chương 2 thấy `ReaderPaywall` và View Source / Network không hề có JSON Chương 2; `0` chuỗi LaTeX `$` thô và KaTeX không tràn ngang `375px`; chặn `Ctrl+C` bài khóa nhưng vẫn gõ được vào ô bài tập.
-- [ ] Commit sạch song ngữ Anh–Việt và được người dùng xác nhận đạt M4.
+- [x] `npm run typecheck`, `npm run test`, `npm run test:style`, `npm run build` đều xanh.
+- [x] Kiểm thử trên trình duyệt (Desktop `1280px` & Mobile `375px`): `(reader)` cô lập hoàn toàn khỏi `StoreHeader`/`StoreFooter` và `--store-*`, chỉ dùng `ReaderToolbar` `52px` và `--book-*` (`giay`/`sepia`/`dem`); Chương 1 đọc thử không cần login; sang Chương 2 thấy `ReaderPaywall` và View Source / Network không hề có JSON Chương 2; `0` chuỗi LaTeX `$` thô và KaTeX không tràn ngang `375px`; chặn `Ctrl+C` bài khóa nhưng vẫn gõ được vào ô bài tập.
+- [x] Commit sạch song ngữ Anh–Việt và được người dùng xác nhận đạt M4.

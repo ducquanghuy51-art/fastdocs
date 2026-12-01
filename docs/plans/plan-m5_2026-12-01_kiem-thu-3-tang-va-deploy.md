@@ -1,7 +1,7 @@
 # Kế hoạch Triển khai Mốc M5: Kiểm thử 3 tầng & Deploy Production (`FastDocs`)
 
 - **Ngày lập**: 2026-12-01
-- **Trạng thái**: `Chưa bắt đầu`
+- **Trạng thái**: `Chờ nghiệm thu`
 - **Tài liệu đối chiếu bắt buộc**: [06-content-and-security.md](../specs/06-content-and-security.md), [07-operations-and-testing.md](../specs/07-operations-and-testing.md), [AGENTS.md](../../AGENTS.md)
 
 ---
