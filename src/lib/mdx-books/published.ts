@@ -136,3 +136,24 @@ export async function getReadableChapterLessons(
     .map((lesson) => ({ id: lesson.id, title: lesson.title }));
   return { lessons, fullAccess: locked.size === 0 };
 }
+
+/**
+ * Lọc một danh sách bài khi gộp dấu "đã học" của khách (M6.4): chỉ giữ bài CÓ trong sách và người đó ĐỌC ĐƯỢC,
+ * bỏ trùng. Cùng quy tắc với `checkProgressTarget`, nhưng chỉ hỏi danh mục một lần cho cả danh sách.
+ */
+export async function filterProgressTargets(
+  bookSlug: string,
+  lessonIds: readonly string[],
+  viewer: Viewer
+): Promise<string[] | "notfound" | "error"> {
+  const catalog = await gate.catalog(bookSlug, viewer);
+  if (catalog.status !== "ok") return catalog.status;
+  const { book } = catalog;
+  const locked = new Set(catalog.locked);
+  const readable = new Set(
+    [...(book.front ?? []), ...book.chapters.flatMap((c) => c.lessons), ...(book.back ?? [])]
+      .map((l) => l.id)
+      .filter((id) => !locked.has(id))
+  );
+  return [...new Set(lessonIds)].filter((id) => readable.has(id));
+}

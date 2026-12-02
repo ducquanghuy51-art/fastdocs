@@ -185,3 +185,16 @@ describe("getReadableChapterLessons (nút Bắt đầu đọc / Đọc tiếp �
     expect(await published.getReadableChapterLessons("khong-co", buyer)).toBeNull();
   });
 });
+
+describe("filterProgressTargets (gộp dấu của khách)", () => {
+  it("bỏ bài lạ, bài khóa chưa mua và bài trùng", async () => {
+    const input = ["opening", "secret", "khong-co", "opening", "intro"];
+    expect(await published.filterProgressTargets("mini", input, notBought)).toEqual(["opening", "intro"]);
+    expect(await published.filterProgressTargets("mini", input, buyer)).toEqual(["opening", "secret", "intro"]);
+  });
+
+  it("sách không có trả notfound; kiểm quyền hỏng thì không nhận bài khóa", async () => {
+    expect(await published.filterProgressTargets("khong-co", ["intro"], buyer)).toBe("notfound");
+    expect(await published.filterProgressTargets("mini", ["secret"], broken)).toEqual([]);
+  });
+});

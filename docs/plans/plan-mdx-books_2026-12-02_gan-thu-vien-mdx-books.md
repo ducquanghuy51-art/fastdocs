@@ -47,10 +47,17 @@ Mở `http://localhost:3000/books`; dùng thanh "MOCK" ở góc dưới chọn K
 - Người đã đăng nhập: lưu ở máy chủ (`readingProgress`) qua `/api/mdx/progress` (GET danh sách, POST ghi/bỏ; bắt buộc đăng nhập + thiết bị hợp lệ; chỉ nhận bài có trong sách và đọc được). Khách: lưu trong trình duyệt.
 - Hàm mới `AppRepository.setLessonCompleted` (bản máy đã test; bản Supabase **chưa kiểm với Supabase thật**). Test: `tests/reading-progress.test.ts`, `tests/mdx-books-gate.test.ts`.
 - Cần thư viện `mdx-books` 0.30.0 (xuất `DoneMark`, `DoneCount`).
-- Chưa làm: gộp dấu của khách khi đăng nhập, "Đọc tiếp" ở trang sách, tab "Đang đọc" của thư viện sách, thống kê cho admin.
+- Chưa làm ở M6.2 (hai việc đầu đã làm ở M6.3, M6.4): gộp dấu của khách khi đăng nhập, "Đọc tiếp" ở trang sách, tab "Đang đọc" của thư viện sách, thống kê cho admin.
 
 ## M6.3: "Đọc tiếp" ở trang sách (02/12/2026, `Đã duyệt`)
 
 - Trang `/books/<sách đã đăng>` có nút "Bắt đầu đọc" (có quyền cả cuốn) / "Đọc thử miễn phí" (chỉ đọc được bài miễn phí) / "Đọc tiếp: <bài>" theo dấu đã học của M6.2. Chỉ tính bài chính (trong chương) người xem đọc được, nên không bao giờ dẫn tới bài khóa. Sách cũ giữ nút cũ.
 - File: `src/components/store/MdxStartReading.tsx`, `getReadableChapterLessons` ở `src/lib/mdx-books/published.ts`, trang `src/app/(store)/books/[slug]/page.tsx`. Cần thư viện 0.31.0 (xuất `StartReading`). Test: `tests/mdx-books-gate.test.ts`.
 - Lưu ý: khung mua hàng bên phải (`PlanSelector`) vẫn có liên kết "Đọc thử Chương 1 miễn phí" riêng, không đổi.
+
+## M6.4: gộp dấu "đã học" của khách vào tài khoản (03/12/2026, `Đã duyệt`, gộp tự động)
+
+- Người đã đăng nhập mở trang sách hoặc một bài: dấu khách của cuốn đó trong trình duyệt được gộp vào tài khoản qua `POST /api/mdx/progress/merge`. Bắt buộc đăng nhập + thiết bị hợp lệ; chỉ nhận bài có trong sách và đọc được; chỉ cộng thêm; tối đa 500 bài một lần.
+- Chỉ xóa khỏi trình duyệt những dấu máy chủ đã nhận. Gộp lỗi thì giữ nguyên, lần sau thử lại. Trên máy dùng chung, ai đăng nhập đầu tiên nhận các dấu khách còn lại (đã chấp nhận khi chọn gộp tự động).
+- File: `src/lib/mdx-books/progress-merge.ts`, `progress-store.ts`, `filterProgressTargets` ở `published.ts`, `src/app/api/mdx/progress/merge/route.ts`. Test: `tests/progress-merge.test.ts`, `tests/mdx-books-gate.test.ts`.
+- Chưa làm: gộp mọi cuốn ngay lúc đăng nhập, tiến độ theo phần trăm cuộn của sách cũ. Chưa kiểm với Supabase thật.
