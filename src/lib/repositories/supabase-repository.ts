@@ -755,6 +755,42 @@ export class SupabaseRepository implements AppRepository {
     };
   }
 
+  async setLessonCompleted(input: {
+    userId: string;
+    bookId: string;
+    lessonSlug: string;
+    completed: boolean;
+    nowIso: string;
+  }): Promise<ReadingProgressRecord> {
+    // Chưa kiểm với Supabase thật (M6.2). Đọc rồi ghi đè cả hàng: hai thiết bị bấm cùng lúc có thể đè nhau, chấp nhận được cho dấu đã học.
+    const existing = await this.getReadingProgress(input.userId, input.bookId);
+    const rest = (existing?.completedLessons ?? []).filter((slug) => slug !== input.lessonSlug);
+    const { data, error } = await this.db
+      .from("reading_progress")
+      .upsert(
+        {
+          user_id: input.userId,
+          book_id: input.bookId,
+          last_lesson_slug: input.completed ? input.lessonSlug : (existing?.lastLessonSlug ?? input.lessonSlug),
+          completed_lessons: input.completed ? [...rest, input.lessonSlug] : rest,
+          percent_complete: existing?.percentComplete ?? 0,
+          updated_at: input.nowIso,
+        },
+        { onConflict: "user_id,book_id" }
+      )
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return {
+      userId: String(data.user_id),
+      bookId: String(data.book_id),
+      lastLessonSlug: String(data.last_lesson_slug),
+      completedLessons: (data.completed_lessons as string[]) ?? [],
+      percentComplete: Number(data.percent_complete ?? 0),
+      updatedAt: String(data.updated_at),
+    };
+  }
+
   async seed(_data: LocalDbSchema): Promise<void> {
     throw new Error("seed() is only supported in LocalJsonRepository");
   }

@@ -142,3 +142,19 @@ describe("cổng đọc mdx-books nối quyền FastDocs", () => {
     expect(calls).toBe(1);
   });
 });
+
+describe("checkProgressTarget (đường lưu dấu đã học)", () => {
+  it("nhận bài đọc được, từ chối bài khóa chưa mua và bài lạ", async () => {
+    expect(await published.checkProgressTarget("mini", "intro", guest)).toBe("ok");
+    expect(await published.checkProgressTarget("mini", "secret", guest)).toBe("locked");
+    expect(await published.checkProgressTarget("mini", "secret", notBought)).toBe("locked");
+    expect(await published.checkProgressTarget("mini", "secret", buyer)).toBe("ok");
+    expect(await published.checkProgressTarget("mini", "khong-co", buyer)).toBe("notfound");
+    expect(await published.checkProgressTarget("khong-co", "intro", buyer)).toBe("notfound");
+  });
+
+  it("kiểm quyền hỏng thì coi như khóa (không ghi), tuyệt đối không trả ok", async () => {
+    // Danh mục của thư viện xử lý lỗi theo hướng an toàn: bài không kiểm được quyền bị tính là khóa.
+    expect(await published.checkProgressTarget("mini", "secret", broken)).toBe("locked");
+  });
+});

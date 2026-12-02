@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { browserProgressStore, DoneCount, DoneMark, LessonDone, ProgressProvider } from "mdx-books/reader";
 import { useEffect, useState, type ReactNode } from "react";
 import { apiFetch } from "@/lib/api/client";
+import { serverProgressStore } from "@/lib/mdx-books/progress-store";
 import type { SecureSearchResultItem } from "@/lib/mdx-books/search";
 import { WatermarkOverlay } from "./WatermarkOverlay";
 
 export interface MdxTocGroup {
   title: string;
+  /** Bài trong nhóm này tính vào "đã học" (các bài chương; trang phụ đầu, cuối sách thì không). */
+  markable: boolean;
   lessons: { id: string; title: string; locked: boolean }[];
 }
 
@@ -16,6 +20,10 @@ interface MdxReaderShellProps {
   lessonId: string;
   toc: MdxTocGroup[];
   isPaidLesson: boolean;
+  /** Nơi lưu dấu "đã học": máy chủ cho người đã đăng nhập, trình duyệt cho khách. */
+  progress: "server" | "browser";
+  /** Bài này có nút "Đánh dấu đã học" không (không có ở trang phụ). */
+  showDone: boolean;
   initialTheme: "giay" | "sepia" | "dem";
   initialFontSizePx: number;
   prev: { id: string; title: string } | null;
@@ -49,6 +57,8 @@ export function MdxReaderShell({
   lessonId,
   toc,
   isPaidLesson,
+  progress,
+  showDone,
   initialTheme,
   initialFontSizePx,
   prev,
@@ -118,8 +128,10 @@ export function MdxReaderShell({
   }
 
   const line = { borderColor: "var(--book-line)" };
+  const markableIds = toc.filter((g) => g.markable).flatMap((g) => g.lessons.map((l) => l.id));
 
   return (
+    <ProgressProvider store={progress === "server" ? serverProgressStore : browserProgressStore}>
     <div className={isPaidLesson ? "select-none" : ""} onCopy={guardPaidAction} onCut={guardPaidAction} onContextMenu={guardPaidAction}>
       {isPaidLesson && watermark && <WatermarkOverlay email={watermark.email} shortUserId={watermark.shortUserId} />}
 
@@ -195,6 +207,7 @@ export function MdxReaderShell({
       <main className="relative z-20 mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <div data-style="classic" data-theme={CLASSIC_THEME[theme]} data-lesson={lessonId}>
           {children}
+          {showDone && <LessonDone bookId={bookSlug} lessonId={lessonId} />}
         </div>
         <nav aria-label="Điều hướng bài học" className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t pt-6" style={line}>
           {prev ? (
@@ -222,6 +235,9 @@ export function MdxReaderShell({
                 ✕
               </button>
             </div>
+            <div className="mb-3 text-xs" style={{ color: "var(--book-muted)" }}>
+              <DoneCount bookId={bookSlug} lessonIds={markableIds} />
+            </div>
             <div className="space-y-4 text-sm">
               {toc.map((group) => (
                 <div key={group.title}>
@@ -238,7 +254,8 @@ export function MdxReaderShell({
                           style={l.id === lessonId ? { backgroundColor: "color-mix(in srgb, var(--book-line) 40%, var(--book-bg))", fontWeight: 700 } : undefined}
                         >
                           <span className="truncate">{l.title}</span>
-                          <span className="ml-2 text-[10px]" style={{ color: "var(--book-muted)" }}>
+                          <span className="ml-2 flex items-center gap-1.5 text-[10px]" style={{ color: "var(--book-muted)" }}>
+                            {group.markable && !l.locked && <DoneMark bookId={bookSlug} lessonId={l.id} />}
                             {l.locked ? "Khóa" : "Mở"}
                           </span>
                         </Link>
@@ -252,5 +269,6 @@ export function MdxReaderShell({
         </div>
       )}
     </div>
+    </ProgressProvider>
   );
 }

@@ -40,13 +40,14 @@ export default async function ReaderLessonPage({
     const lessonHref = (id: string) => `/read/${bookSlug}/${id}`;
     const locked = new Set(catalog.locked);
     const groups: MdxTocGroup[] = [
-      { title: "Phần mở đầu", lessons: book.front ?? [] },
-      ...book.chapters.map((chapter) => ({ title: `Chương ${chapter.number}: ${chapter.title}`, lessons: chapter.lessons })),
-      { title: "Phụ lục & Tổng kết", lessons: book.back ?? [] },
+      { title: "Phần mở đầu", markable: false, lessons: book.front ?? [] },
+      ...book.chapters.map((chapter) => ({ title: `Chương ${chapter.number}: ${chapter.title}`, markable: true, lessons: chapter.lessons })),
+      { title: "Phụ lục & Tổng kết", markable: false, lessons: book.back ?? [] },
     ]
       .filter((group) => group.lessons.length > 0)
       .map((group) => ({
         title: group.title,
+        markable: group.markable,
         lessons: group.lessons.map((l) => ({ id: l.id, title: l.title, locked: locked.has(l.id) })),
       }));
     const order = groups.flatMap((group) => group.lessons);
@@ -78,6 +79,8 @@ export default async function ReaderLessonPage({
         lessonId={lessonSlug}
         toc={groups}
         isPaidLesson={isPaid}
+        progress={viewerUser ? "server" : "browser"}
+        showDone={groups.some((g) => g.markable && g.lessons.some((l) => l.id === lessonSlug))}
         initialTheme={rawTheme === "sepia" || rawTheme === "dem" ? rawTheme : "giay"}
         initialFontSizePx={Number.isFinite(rawFont) && rawFont >= 16 && rawFont <= 24 ? rawFont : 18}
         prev={prev}

@@ -793,6 +793,35 @@ export class LocalJsonRepository implements AppRepository {
       return created;
     });
   }
+
+  async setLessonCompleted(input: {
+    userId: string;
+    bookId: string;
+    lessonSlug: string;
+    completed: boolean;
+    nowIso: string;
+  }): Promise<ReadingProgressRecord> {
+    return this.runExclusive(async () => {
+      const db = await this.readDb();
+      const list = db.readingProgress ?? [];
+      const idx = list.findIndex((p) => p.userId === input.userId && p.bookId === input.bookId);
+      const current = idx >= 0 ? list[idx] : null;
+      const rest = (current?.completedLessons ?? []).filter((slug) => slug !== input.lessonSlug);
+      const updated: ReadingProgressRecord = {
+        userId: input.userId,
+        bookId: input.bookId,
+        lastLessonSlug: input.completed ? input.lessonSlug : (current?.lastLessonSlug ?? input.lessonSlug),
+        completedLessons: input.completed ? [...rest, input.lessonSlug] : rest,
+        percentComplete: current?.percentComplete ?? 0,
+        updatedAt: input.nowIso,
+      };
+      if (idx >= 0) list[idx] = updated;
+      else list.push(updated);
+      db.readingProgress = list;
+      await this.writeDb(db);
+      return updated;
+    });
+  }
 }
 
 let defaultRepository: LocalJsonRepository | null = null;

@@ -259,5 +259,16 @@ export interface AppRepository {
     markCompleted?: boolean;
     nowIso: string;
   }): Promise<ReadingProgressRecord>;
+  /**
+   * Ghi hoặc BỎ dấu "đã học" của một bài (nút "Đánh dấu đã học" của mdx-books). Không đụng dấu của sách hay người khác.
+   * Ghi hai lần liên tiếp không làm trùng bài trong danh sách.
+   */
+  setLessonCompleted(input: {
+    userId: string;
+    bookId: string;
+    lessonSlug: string;
+    completed: boolean;
+    nowIso: string;
+  }): Promise<ReadingProgressRecord>;
   seed(data: LocalDbSchema): Promise<void>;
 }

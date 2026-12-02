@@ -95,3 +95,25 @@ export async function getPublishedManifest(bookSlug: string): Promise<BookManife
     interactives: [],
   };
 }
+
+/**
+ * Bài này có được ghi dấu "đã học" không? Chỉ nhận bài CÓ trong sách và người đó ĐỌC ĐƯỢC
+ * (bài khóa chưa mua thì từ chối, để đường lưu tiến độ không thành lối dò sách).
+ */
+export async function checkProgressTarget(
+  bookSlug: string,
+  lessonId: string,
+  viewer: Viewer
+): Promise<"ok" | "notfound" | "locked" | "error"> {
+  const catalog = await gate.catalog(bookSlug, viewer);
+  if (catalog.status === "notfound") return "notfound";
+  if (catalog.status === "error") return "error";
+  const { book } = catalog;
+  const ids = new Set([
+    ...(book.front ?? []).map((l) => l.id),
+    ...book.chapters.flatMap((c) => c.lessons.map((l) => l.id)),
+    ...(book.back ?? []).map((l) => l.id),
+  ]);
+  if (!ids.has(lessonId)) return "notfound";
+  return catalog.locked.includes(lessonId) ? "locked" : "ok";
+}

@@ -4,7 +4,7 @@ Ngày 02/12/2026. Trạng thái: `Đã duyệt` (02/12/2026). Tiêu chí nghiệ
 
 ## Phạm vi
 
-- Cài `mdx-books` 0.29.0 từ `vendor/mdx-books-0.29.0.tgz` (thêm một thư viện ngoài: người dùng đã duyệt ngày 02/12/2026).
+- Cài `mdx-books` 0.30.0 từ `vendor/mdx-books-0.30.0.tgz` (thêm một thư viện ngoài: người dùng đã duyệt ngày 02/12/2026).
 - Nơi lưu sách: thư mục `.published/` (đã ghi trong `.gitignore`), cấu hình bằng `MDX_PUBLISHED_DIR`. **Không dùng Supabase.**
 - 5 sách mẫu (`calculus-intro`, `derivative`, `derivative-showcase`, `block-samples`, `calculus-models`) được đăng vào đó ở dự án mdx-book bằng `npm run book:publish -- books/<sách> "<đường dẫn fastdocs>/.published"`.
 - Sách cũ `ly-thuyet-do-thi-olympic` và đường đọc cũ **giữ nguyên**: trang đọc thử cổng mdx-books trước, nếu sách chưa đăng thì chạy nhánh cũ.
@@ -37,7 +37,14 @@ Mở `http://localhost:3000/books`; dùng thanh "MOCK" ở góc dưới chọn K
 
 ## Chưa làm, chưa kiểm
 
-- Tiến độ đọc (`/api/progress`) và đánh dấu "đã học" chưa nối cho sách đã đăng.
 - Khung mô phỏng trong trang bài chưa xem được trong trình duyệt tích hợp của công cụ AI (khung con bị chặn ở phía trình duyệt đó, mở thẳng địa chỉ mô phỏng thì chạy). Cần mở bằng trình duyệt thật của người dùng.
 - Ảnh bìa sách mẫu dùng tạm `/covers/book-04.webp`.
 - Supabase, thanh toán thật, đưa lên mạng, điện thoại thật: chưa.
+
+## M6.2: tiến độ đọc cho sách đã đăng (02/12/2026, `Chờ người dùng kiểm`)
+
+- Cuối bài chính có nút "Đánh dấu đã học" của thư viện (không có ở trang phụ đầu, cuối sách). Mục lục trong phòng đọc có ✓ cạnh bài đã học và "Đã học x/y bài".
+- Người đã đăng nhập: lưu ở máy chủ (`readingProgress`) qua `/api/mdx/progress` (GET danh sách, POST ghi/bỏ; bắt buộc đăng nhập + thiết bị hợp lệ; chỉ nhận bài có trong sách và đọc được). Khách: lưu trong trình duyệt.
+- Hàm mới `AppRepository.setLessonCompleted` (bản máy đã test; bản Supabase **chưa kiểm với Supabase thật**). Test: `tests/reading-progress.test.ts`, `tests/mdx-books-gate.test.ts`.
+- Cần thư viện `mdx-books` 0.30.0 (xuất `DoneMark`, `DoneCount`).
+- Chưa làm: gộp dấu của khách khi đăng nhập, "Đọc tiếp" ở trang sách, tab "Đang đọc" của thư viện sách, thống kê cho admin.
