@@ -5,10 +5,13 @@ import { BookCover } from "@/components/store/BookCover";
 import { BookPurchaseProvider } from "@/components/store/BookPurchaseContext";
 import { PlanSelector } from "@/components/store/PlanSelector";
 import { StickyBuyBar } from "@/components/store/StickyBuyBar";
+import { MdxStartReading } from "@/components/store/MdxStartReading";
 import { TocTree } from "@/components/store/TocTree";
 import { getCurrentUser } from "@/lib/auth/session";
 import { formatVnd, getLowestPlanPrice } from "@/lib/catalog/catalog-helpers";
 import { createBookContentSource } from "@/lib/mdx-books/content-source";
+import { getReadableChapterLessons } from "@/lib/mdx-books/published";
+import { getViewer } from "@/lib/mdx-books/viewer";
 import { createRepository } from "@/lib/repositories/local-json-repository";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +60,12 @@ export default async function BookDetailPage({
       ? contentSource.getManifest(book.slug).catch(() => null)
       : Promise.resolve(null),
   ]);
+
+  // Sách đã đăng bằng mdx-books: nút "Bắt đầu đọc / Đọc tiếp" (M6.3). Sách cũ: null, giữ nút đọc thử cũ.
+  const mdxReadable =
+    book.status === "published"
+      ? await getReadableChapterLessons(book.slug, (await getViewer()).viewer)
+      : null;
 
   const series = seriesList.find((s) => s.id === book.seriesId);
   const relatedCombo = combos.find((c) => c.bookIds.includes(book.id)) ?? null;
@@ -123,7 +132,14 @@ export default async function BookDetailPage({
                   Ấn bản <span className="font-mono-code">{book.mdxVersion}</span>
                 </p>
 
-                {readTrialHref && (
+                {mdxReadable ? (
+                  <MdxStartReading
+                    bookSlug={book.slug}
+                    lessons={mdxReadable.lessons}
+                    fullAccess={mdxReadable.fullAccess}
+                    progress={user ? "server" : "browser"}
+                  />
+                ) : readTrialHref && (
                   <Link
                     href={readTrialHref}
                     className="mt-5 inline-flex min-h-[44px] items-center rounded-md border px-4 text-sm font-semibold transition-opacity hover:opacity-85"

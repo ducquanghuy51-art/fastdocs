@@ -17,7 +17,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "katex": "^0.19.1",
-    "mdx-books": "file:vendor/mdx-books-0.30.0.tgz",
+    "mdx-books": "file:vendor/mdx-books-0.31.0.tgz",
     "next": "^15.3.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

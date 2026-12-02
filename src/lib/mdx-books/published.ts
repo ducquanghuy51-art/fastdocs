@@ -117,3 +117,22 @@ export async function checkProgressTarget(
   if (!ids.has(lessonId)) return "notfound";
   return catalog.locked.includes(lessonId) ? "locked" : "ok";
 }
+
+/**
+ * Các bài CHÍNH (trong chương) mà người xem đọc được, theo thứ tự sách: dùng cho nút "Bắt đầu đọc / Đọc tiếp" ở trang sách.
+ * Bài khóa chưa mua và trang phụ (đầu, cuối sách) không có trong danh sách. Trả null nếu cuốn này chưa đăng bằng mdx-books.
+ * `fullAccess`: người xem đọc được mọi bài của cuốn (không còn bài khóa nào).
+ */
+export async function getReadableChapterLessons(
+  bookSlug: string,
+  viewer: Viewer
+): Promise<{ lessons: { id: string; title: string }[]; fullAccess: boolean } | null> {
+  const catalog = await gate.catalog(bookSlug, viewer);
+  if (catalog.status !== "ok") return null;
+  const locked = new Set(catalog.locked);
+  const lessons = catalog.book.chapters
+    .flatMap((chapter) => chapter.lessons)
+    .filter((lesson) => !locked.has(lesson.id))
+    .map((lesson) => ({ id: lesson.id, title: lesson.title }));
+  return { lessons, fullAccess: locked.size === 0 };
+}

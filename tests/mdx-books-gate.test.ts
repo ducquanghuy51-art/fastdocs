@@ -48,10 +48,12 @@ beforeAll(async () => {
       id: "mini",
       title: "Sách thử nhỏ",
       front: [{ id: "intro", title: "Mở đầu" }],
-      chapters: [{ id: "ch-one", title: "Chương một", number: 1, lessons: [{ id: "secret", title: "Bài khóa" }] }],
+      chapters: [{ id: "ch-one", title: "Chương một", number: 1, lessons: [{ id: "opening", title: "Bài đầu" }, { id: "secret", title: "Bài khóa" }, { id: "closing", title: "Bài cuối" }] }],
     }),
     write(rev, "lessons/intro.json", lesson("intro", "Mở đầu", FREE_SENTENCE, 0)),
-    write(rev, "lessons/secret.json", lesson("secret", "Bài khóa", SECRET_SENTENCE, 1)),
+    write(rev, "lessons/opening.json", lesson("opening", "Bài đầu", FREE_SENTENCE, 1)),
+    write(rev, "lessons/secret.json", lesson("secret", "Bài khóa", SECRET_SENTENCE, 2)),
+    write(rev, "lessons/closing.json", lesson("closing", "Bài cuối", FREE_SENTENCE, 3)),
   ];
   write(rev, "manifest.json", {
     publishFormat: 1,
@@ -61,8 +63,8 @@ beforeAll(async () => {
     publishedAt: "2026-12-02T00:00:00.000Z",
     title: "Sách thử nhỏ",
     front: [{ id: "intro", title: "Mở đầu", access: "free" }],
-    chapters: [{ id: "ch-one", number: 1, title: "Chương một", lessons: [{ id: "secret", title: "Bài khóa", access: "paid" }] }],
-    stats: { chapterCount: 1, lessonCount: 1, extraPageCount: 1, exerciseCount: 0, figureCount: 0 },
+    chapters: [{ id: "ch-one", number: 1, title: "Chương một", lessons: [{ id: "opening", title: "Bài đầu", access: "free" }, { id: "secret", title: "Bài khóa", access: "paid" }, { id: "closing", title: "Bài cuối", access: "free" }] }],
+    stats: { chapterCount: 1, lessonCount: 3, extraPageCount: 1, exerciseCount: 0, figureCount: 0 },
     files,
   });
   write(path.join(dir, "mini"), "current.json", { publishFormat: 1, revision: "r1" });
@@ -118,7 +120,7 @@ describe("cổng đọc mdx-books nối quyền FastDocs", () => {
     expect(manifest).not.toBeNull();
     expect(manifest?.title).toBe("Sách thử nhỏ");
     expect(manifest?.frontmatter.map((l) => [l.slug, l.access])).toEqual([["intro", "free"]]);
-    expect(manifest?.chapters[0]?.lessons.map((l) => [l.slug, l.access])).toEqual([["secret", "paid"]]);
+    expect(manifest?.chapters[0]?.lessons.map((l) => [l.slug, l.access])).toEqual([["opening", "free"], ["secret", "paid"], ["closing", "free"]]);
     expect(await published.getPublishedManifest("khong-co")).toBeNull();
   });
 
@@ -156,5 +158,30 @@ describe("checkProgressTarget (đường lưu dấu đã học)", () => {
   it("kiểm quyền hỏng thì coi như khóa (không ghi), tuyệt đối không trả ok", async () => {
     // Danh mục của thư viện xử lý lỗi theo hướng an toàn: bài không kiểm được quyền bị tính là khóa.
     expect(await published.checkProgressTarget("mini", "secret", broken)).toBe("locked");
+  });
+});
+
+describe("getReadableChapterLessons (nút Bắt đầu đọc / Đọc tiếp ở trang sách)", () => {
+  it("khách và người chưa mua chỉ có bài chính miễn phí, đúng thứ tự sách, không có trang phụ", async () => {
+    for (const viewer of [guest, notBought]) {
+      const result = await published.getReadableChapterLessons("mini", viewer);
+      expect(result?.lessons.map((l) => l.id)).toEqual(["opening", "closing"]);
+      expect(result?.fullAccess).toBe(false);
+    }
+  });
+
+  it("người đã mua có đủ bài chính theo thứ tự sách và có quyền cả cuốn", async () => {
+    const result = await published.getReadableChapterLessons("mini", buyer);
+    expect(result?.lessons).toEqual([
+      { id: "opening", title: "Bài đầu" },
+      { id: "secret", title: "Bài khóa" },
+      { id: "closing", title: "Bài cuối" },
+    ]);
+    expect(result?.fullAccess).toBe(true);
+  });
+
+  it("kiểm quyền hỏng thì bài khóa bị loại (an toàn); sách chưa đăng trả null", async () => {
+    expect((await published.getReadableChapterLessons("mini", broken))?.lessons.map((l) => l.id)).toEqual(["opening", "closing"]);
+    expect(await published.getReadableChapterLessons("khong-co", buyer)).toBeNull();
   });
 });
