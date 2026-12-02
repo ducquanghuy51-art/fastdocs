@@ -2,6 +2,7 @@
 node_modules/
 .next/
 out/
+tsconfig.tsbuildinfo
 
 # Local runtime & secrets / Dữ liệu chạy local và bí mật
 .local-data/
