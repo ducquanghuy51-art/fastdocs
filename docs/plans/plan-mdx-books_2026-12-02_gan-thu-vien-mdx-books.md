@@ -41,7 +41,7 @@ Mở `http://localhost:3000/books`; dùng thanh "MOCK" ở góc dưới chọn K
 - Ảnh bìa sách mẫu dùng tạm `/covers/book-04.webp`.
 - Supabase, thanh toán thật, đưa lên mạng, điện thoại thật: chưa.
 
-## M6.2: tiến độ đọc cho sách đã đăng (02/12/2026, `Chờ người dùng kiểm`)
+## M6.2: tiến độ đọc cho sách đã đăng (02/12/2026, `Đã duyệt`)
 
 - Cuối bài chính có nút "Đánh dấu đã học" của thư viện (không có ở trang phụ đầu, cuối sách). Mục lục trong phòng đọc có ✓ cạnh bài đã học và "Đã học x/y bài".
 - Người đã đăng nhập: lưu ở máy chủ (`readingProgress`) qua `/api/mdx/progress` (GET danh sách, POST ghi/bỏ; bắt buộc đăng nhập + thiết bị hợp lệ; chỉ nhận bài có trong sách và đọc được). Khách: lưu trong trình duyệt.
