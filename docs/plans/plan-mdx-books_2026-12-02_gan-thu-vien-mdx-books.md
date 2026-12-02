@@ -1,6 +1,6 @@
 # Gắn thư viện mdx-books vào FastDocs (nhánh M6.1 của dự án mdx-book)
 
-Ngày 02/12/2026. Trạng thái: `Chờ người dùng kiểm`. Tiêu chí nghiệm thu gốc nằm ở `docs/project/plan.md` mục "M6.1" của dự án mdx-book (`D:\Docs Business\Web Docs\mdx-book`).
+Ngày 02/12/2026. Trạng thái: `Đã duyệt` (02/12/2026). Tiêu chí nghiệm thu gốc nằm ở `docs/project/plan.md` mục "M6.1" của dự án mdx-book (`D:\Docs Business\Web Docs\mdx-book`).
 
 ## Phạm vi
 

@@ -9,7 +9,7 @@ Quy tắc chuyển trạng thái: **Chỉ chuyển sang `Đã duyệt` sau khi h
 
 - **Giai đoạn 0 — Hồ sơ Thiết kế, Kế hoạch & Quy chuẩn**: `Hoàn thành` — **Đã chốt chính thức phong cách [`Editorial Spark`](./design/03-editorial-spark-governance.md)**.
 - **Giai đoạn 1 — Triển khai Kỹ thuật (M0 → M5)**: `6 / 6 mốc đã duyệt` (Hoàn thành M0–M5; sẵn sàng triển khai SOP 4 lên hạ tầng thật).
-- **Nhánh ngoài lộ trình — Gắn thư viện mdx-books (M6.1 của dự án mdx-book, 02/12/2026)**: `Chờ người dùng kiểm`. Trình đọc sách đã đăng chạy bằng `mdx-books` qua cổng đọc, nơi lưu là thư mục máy, chưa Supabase. Xem [kế hoạch](./plans/plan-mdx-books_2026-12-02_gan-thu-vien-mdx-books.md).
+- **Nhánh ngoài lộ trình — Gắn thư viện mdx-books (M6.1 của dự án mdx-book, 02/12/2026)**: `Đã duyệt` (người dùng xác nhận 02/12/2026). Trình đọc sách đã đăng chạy bằng `mdx-books` qua cổng đọc, nơi lưu là thư mục máy, chưa Supabase. Xem [kế hoạch](./plans/plan-mdx-books_2026-12-02_gan-thu-vien-mdx-books.md).
 
 ---
 
