@@ -138,9 +138,32 @@ export async function createSignedBookMediaUrl(
   return data.signedUrl;
 }
 
-export function createBookContentSource(): BookContentSource {
-  if ((process.env.CONTENT_SOURCE ?? "local") === "supabase") {
-    return new SupabaseBookContentSource();
+/**
+ * Sách đã đăng bằng mdx-books (thư mục `.published`) được ưu tiên: mục lục lấy từ cổng đọc (M6.1);
+ * sách chưa đăng thì dùng bộ đọc cũ. Chỉ mục lục đổi; bài, ảnh, mô phỏng của sách đã đăng đi qua `published.ts`.
+ */
+class PublishedFirstContentSource implements BookContentSource {
+  constructor(private readonly legacy: BookContentSource) {}
+
+  async getManifest(bookSlug: string): Promise<BookManifest> {
+    const { getPublishedManifest } = await import("./published");
+    return (await getPublishedManifest(bookSlug)) ?? this.legacy.getManifest(bookSlug);
   }
-  return new LocalBookContentSource();
+  getLesson(bookSlug: string, lessonSlug: string): Promise<LessonDocument> {
+    return this.legacy.getLesson(bookSlug, lessonSlug);
+  }
+  getSearchIndex(bookSlug: string): Promise<SearchIndexEntry[]> {
+    return this.legacy.getSearchIndex(bookSlug);
+  }
+  getInteractiveHtml(bookSlug: string, interactiveFile: string): Promise<string> {
+    return this.legacy.getInteractiveHtml(bookSlug, interactiveFile);
+  }
+}
+
+export function createBookContentSource(): BookContentSource {
+  const legacy =
+    (process.env.CONTENT_SOURCE ?? "local") === "supabase"
+      ? new SupabaseBookContentSource()
+      : new LocalBookContentSource();
+  return new PublishedFirstContentSource(legacy);
 }

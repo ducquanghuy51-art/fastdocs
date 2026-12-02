@@ -5,6 +5,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { canReadBookPaidContent } from "@/lib/mdx-books/access";
 import { createBookContentSource } from "@/lib/mdx-books/content-source";
 import { searchBookEntries } from "@/lib/mdx-books/search";
+import { gate } from "@/lib/mdx-books/published";
+import { getViewer } from "@/lib/mdx-books/viewer";
 import { createRepository } from "@/lib/repositories/local-json-repository";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +27,26 @@ export async function GET(
     const book = await repo.getBookBySlug(slug);
     if (!book) {
       throw new AppApiError(404, "NOT_FOUND", "Không tìm thấy sách.");
+    }
+
+    // Sách đã đăng bằng mdx-books: tìm qua cổng đọc (bài khóa chỉ khớp tên bài, tên chương).
+    const { viewer } = await getViewer();
+    const published = await gate.search(slug, query, viewer);
+    if (published.status === "ok") {
+      const catalog = await gate.catalog(slug, viewer);
+      const locked = new Set(catalog.status === "ok" ? catalog.locked : []);
+      const seen = new Set<string>();
+      const results = published.results
+        .filter((row) => !seen.has(row.lessonId) && seen.add(row.lessonId))
+        .map((row) => ({
+          lessonSlug: row.lessonId,
+          chapterTitle: row.chapterTitle,
+          title: row.lessonTitle,
+          access: locked.has(row.lessonId) ? ("paid" as const) : ("free" as const),
+          locked: locked.has(row.lessonId),
+          excerpt: row.snippet.text,
+        }));
+      return jsonOk({ query, hasPaidAccess: locked.size === 0, results });
     }
 
     const [user, source] = await Promise.all([

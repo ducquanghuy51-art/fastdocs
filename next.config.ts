@@ -22,7 +22,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/:path*",
+        // Trừ đường trả mô phỏng của mdx-books: đường đó tự đặt bộ tiêu đề bảo mật của thư viện (có `sandbox`),
+        // nếu bị tiêu đề chung của FastDocs ghi đè thì mô phỏng mất lớp cách ly và hỏng (M6.1).
+        source: "/((?!api/mdx/simulation).*)",
         headers: [
           { key: "Content-Security-Policy", value: CSP_DIRECTIVES },
           { key: "X-Content-Type-Options", value: "nosniff" },

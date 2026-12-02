@@ -14,3 +14,6 @@ tsconfig.tsbuildinfo
 Thumbs.db
 *.log
 npm-debug.log*
+
+# Sach da dang cua mdx-books (sinh ra, khong dua vao git)
+.published/

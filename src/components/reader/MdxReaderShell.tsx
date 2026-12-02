@@ -1,0 +1,256 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+import { apiFetch } from "@/lib/api/client";
+import type { SecureSearchResultItem } from "@/lib/mdx-books/search";
+import { WatermarkOverlay } from "./WatermarkOverlay";
+
+export interface MdxTocGroup {
+  title: string;
+  lessons: { id: string; title: string; locked: boolean }[];
+}
+
+interface MdxReaderShellProps {
+  bookSlug: string;
+  lessonId: string;
+  toc: MdxTocGroup[];
+  isPaidLesson: boolean;
+  initialTheme: "giay" | "sepia" | "dem";
+  initialFontSizePx: number;
+  prev: { id: string; title: string } | null;
+  next: { id: string; title: string } | null;
+  watermark: { email: string; shortUserId: string } | null;
+  /** Ruột bài do thư viện mdx-books vẽ ở máy chủ (LessonView). */
+  children: ReactNode;
+}
+
+const CLASSIC_THEME = { giay: "paper", sepia: "sepia", dem: "night" } as const;
+
+/** Cỡ chữ 16–24 px của FastDocs → bốn cỡ chữ của theme classic. */
+function classicSize(px: number): "small" | "medium" | "large" | "x-large" {
+  if (px <= 18) return "small";
+  if (px <= 20) return "medium";
+  if (px <= 22) return "large";
+  return "x-large";
+}
+
+function isInteractiveInput(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return ["INPUT", "TEXTAREA", "BUTTON", "SELECT", "A"].includes(target.tagName.toUpperCase()) || target.isContentEditable;
+}
+
+/**
+ * Vỏ phòng đọc cho sách đã đăng bằng mdx-books: giữ thanh công cụ, mục lục, tìm kiếm, chủ đề, cỡ chữ,
+ * watermark và chặn sao chép bài khóa của FastDocs; phần ruột bài là `children` (do thư viện vẽ, theme classic).
+ */
+export function MdxReaderShell({
+  bookSlug,
+  lessonId,
+  toc,
+  isPaidLesson,
+  initialTheme,
+  initialFontSizePx,
+  prev,
+  next,
+  watermark,
+  children,
+}: MdxReaderShellProps) {
+  const [theme, setTheme] = useState(initialTheme);
+  const [fontSizePx, setFontSizePx] = useState(initialFontSizePx);
+  const [tocOpen, setTocOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SecureSearchResultItem[]>([]);
+  const [searching, setSearching] = useState(false);
+
+  // Theme classic đọc cỡ chữ từ thuộc tính trên thẻ <html>.
+  useEffect(() => {
+    const root = document.documentElement;
+    const before = root.getAttribute("data-reader-size");
+    root.setAttribute("data-reader-size", classicSize(fontSizePx));
+    return () => {
+      if (before) root.setAttribute("data-reader-size", before);
+      else root.removeAttribute("data-reader-size");
+    };
+  }, [fontSizePx]);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setTocOpen(false);
+        setSearchOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  function changeTheme(value: "giay" | "sepia" | "dem") {
+    setTheme(value);
+    document.getElementById("reader-theme-root")?.setAttribute("data-book-theme", value);
+    document.cookie = `fd_reader_theme=${value}; path=/; max-age=31536000; samesite=lax`;
+  }
+
+  function changeFontSize(delta: number) {
+    const value = Math.max(16, Math.min(24, fontSizePx + delta));
+    setFontSizePx(value);
+    document.cookie = `fd_reader_font_size=${value}; path=/; max-age=31536000; samesite=lax`;
+  }
+
+  async function submitSearch(e: React.FormEvent) {
+    e.preventDefault();
+    if (!query.trim()) return;
+    setSearching(true);
+    try {
+      const data = await apiFetch<{ results: SecureSearchResultItem[] }>(
+        `/api/books/${bookSlug}/search?q=${encodeURIComponent(query)}`
+      );
+      setResults(data.results);
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  function guardPaidAction(e: React.SyntheticEvent) {
+    if (!isPaidLesson || isInteractiveInput(e.target)) return;
+    e.preventDefault();
+  }
+
+  const line = { borderColor: "var(--book-line)" };
+
+  return (
+    <div className={isPaidLesson ? "select-none" : ""} onCopy={guardPaidAction} onCut={guardPaidAction} onContextMenu={guardPaidAction}>
+      {isPaidLesson && watermark && <WatermarkOverlay email={watermark.email} shortUserId={watermark.shortUserId} />}
+
+      <header className="sticky top-0 z-30 h-[52px] border-b" style={{ backgroundColor: "var(--book-bg)", ...line }}>
+        <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-2 px-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <Link href={`/books/${bookSlug}`} className="inline-flex min-h-[40px] items-center rounded px-2 text-xs font-medium hover:underline" style={{ color: "var(--book-muted)" }}>
+              ← Sách
+            </Link>
+            <button type="button" onClick={() => setTocOpen(true)} className="inline-flex min-h-[40px] items-center rounded border px-2.5 text-xs font-semibold" style={line}>
+              Mục lục
+            </button>
+            <button type="button" onClick={() => setSearchOpen((v) => !v)} className="inline-flex min-h-[40px] items-center rounded border px-2.5 text-xs font-medium" style={line}>
+              Tìm
+            </button>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button type="button" onClick={() => changeFontSize(-2)} aria-label="Giảm cỡ chữ" className="min-h-[36px] min-w-[36px] rounded border text-xs font-semibold" style={line}>
+              A-
+            </button>
+            <button type="button" onClick={() => changeFontSize(2)} aria-label="Tăng cỡ chữ" className="min-h-[36px] min-w-[36px] rounded border text-xs font-semibold" style={line}>
+              A+
+            </button>
+            {(["giay", "sepia", "dem"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => changeTheme(t)}
+                className="min-h-[36px] rounded border px-2 text-[11px] font-semibold"
+                style={theme === t ? { backgroundColor: "var(--book-accent)", borderColor: "var(--book-accent)", color: "#FFF9F2" } : line}
+              >
+                {t === "giay" ? "Giấy" : t === "sepia" ? "Sepia" : "Đêm"}
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      {searchOpen && (
+        <div className="border-b px-4 py-4" style={{ backgroundColor: "var(--book-bg)", ...line }}>
+          <div className="mx-auto max-w-3xl space-y-3">
+            <form onSubmit={submitSearch} className="flex gap-2">
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Tìm định lý, khái niệm trong sách..."
+                className="min-h-[44px] flex-1 rounded border px-3 text-sm outline-none"
+                style={{ backgroundColor: "var(--book-bg)", color: "var(--book-text)", ...line }}
+              />
+              <button type="submit" disabled={searching} className="min-h-[44px] rounded px-4 text-xs font-semibold" style={{ backgroundColor: "var(--book-accent)", color: "#FFF9F2" }}>
+                {searching ? "..." : "Tìm"}
+              </button>
+            </form>
+            {results.length > 0 && (
+              <ul className="space-y-2 text-sm">
+                {results.map((item) => (
+                  <li key={item.lessonSlug} className="rounded border p-3" style={line}>
+                    <Link href={`/read/${bookSlug}/${item.lessonSlug}`} onClick={() => setSearchOpen(false)} className="font-semibold hover:underline">
+                      {item.title}
+                    </Link>
+                    <p className="mt-1 text-xs" style={{ color: "var(--book-muted)" }}>
+                      {item.locked ? "Bài khóa" : item.excerpt}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+
+      <main className="relative z-20 mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+        <div data-style="classic" data-theme={CLASSIC_THEME[theme]} data-lesson={lessonId}>
+          {children}
+        </div>
+        <nav aria-label="Điều hướng bài học" className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t pt-6" style={line}>
+          {prev ? (
+            <Link href={`/read/${bookSlug}/${prev.id}`} className="inline-flex min-h-[44px] items-center rounded border px-4 text-sm font-medium" style={line}>
+              ← Bài trước
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <Link href={`/read/${bookSlug}/${next.id}`} className="inline-flex min-h-[44px] items-center rounded px-5 text-sm font-semibold" style={{ backgroundColor: "var(--book-accent)", color: "#FFF9F2" }}>
+              Bài tiếp theo →
+            </Link>
+          )}
+        </nav>
+      </main>
+
+      {tocOpen && (
+        <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Mục lục sách">
+          <div className="fixed inset-0 bg-black/45" onClick={() => setTocOpen(false)} />
+          <aside className="relative z-10 h-full w-80 max-w-[85vw] overflow-y-auto border-r p-5" style={{ backgroundColor: "var(--book-bg)", color: "var(--book-text)", ...line }}>
+            <div className="mb-4 flex items-center justify-between">
+              <span className="font-serif-display text-lg font-bold">Mục lục</span>
+              <button type="button" onClick={() => setTocOpen(false)} aria-label="Đóng mục lục" className="min-h-[40px] min-w-[40px] rounded border text-sm" style={line}>
+                ✕
+              </button>
+            </div>
+            <div className="space-y-4 text-sm">
+              {toc.map((group) => (
+                <div key={group.title}>
+                  <p className="text-xs font-semibold uppercase" style={{ color: "var(--book-muted)" }}>
+                    {group.title}
+                  </p>
+                  <ul className="mt-1.5 space-y-1">
+                    {group.lessons.map((l) => (
+                      <li key={l.id}>
+                        <Link
+                          href={`/read/${bookSlug}/${l.id}`}
+                          onClick={() => setTocOpen(false)}
+                          className="flex min-h-[40px] items-center justify-between rounded px-2 py-1 hover:underline"
+                          style={l.id === lessonId ? { backgroundColor: "color-mix(in srgb, var(--book-line) 40%, var(--book-bg))", fontWeight: 700 } : undefined}
+                        >
+                          <span className="truncate">{l.title}</span>
+                          <span className="ml-2 text-[10px]" style={{ color: "var(--book-muted)" }}>
+                            {l.locked ? "Khóa" : "Mở"}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

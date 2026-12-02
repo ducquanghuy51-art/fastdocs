@@ -9,13 +9,15 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:style": "node scripts/verify-editorial-spark.mjs",
-    "seed:mock": "tsx scripts/seed-mock.ts"
+    "seed:mock": "tsx scripts/seed-mock.ts",
+    "seed:mdx-books": "tsx scripts/add-mdx-books.ts"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.21.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "katex": "^0.19.1",
+    "mdx-books": "file:vendor/mdx-books-0.29.0.tgz",
     "next": "^15.3.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

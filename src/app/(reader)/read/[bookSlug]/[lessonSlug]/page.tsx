@@ -1,11 +1,15 @@
 import { cookies } from "next/headers";
+import { LessonView } from "mdx-books/reader";
 import { notFound } from "next/navigation";
 import { ReaderPaywall } from "@/components/reader/ReaderPaywall";
+import { MdxReaderShell, type MdxTocGroup } from "@/components/reader/MdxReaderShell";
 import { ReaderShell } from "@/components/reader/ReaderShell";
 import { DEVICE_COOKIE_NAME } from "@/lib/auth/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canRead, findLessonInManifest } from "@/lib/mdx-books/access";
 import { createBookContentSource } from "@/lib/mdx-books/content-source";
+import { assetUrl, gate, mediaUrl, simulationUrl } from "@/lib/mdx-books/published";
+import { getViewer } from "@/lib/mdx-books/viewer";
 import { createRepository } from "@/lib/repositories/local-json-repository";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +24,77 @@ export default async function ReaderLessonPage({
   params: Promise<{ bookSlug: string; lessonSlug: string }>;
 }) {
   const { bookSlug, lessonSlug } = await params;
+
+  // Sách đã đăng bằng mdx-books (M6.1): mọi thứ đi qua cổng đọc; sách cũ chạy tiếp ở nhánh bên dưới.
+  const { viewer, user: viewerUser } = await getViewer();
+  const [catalog, result] = await Promise.all([
+    gate.catalog(bookSlug, viewer),
+    gate.lesson(bookSlug, lessonSlug, viewer),
+  ]);
+  if (catalog.status === "error" || result.status === "error") {
+    throw new Error("Không kiểm tra được quyền đọc sách.");
+  }
+  if (catalog.status === "ok") {
+    if (result.status === "notfound") notFound();
+    const { book } = catalog;
+    const lessonHref = (id: string) => `/read/${bookSlug}/${id}`;
+    const locked = new Set(catalog.locked);
+    const groups: MdxTocGroup[] = [
+      { title: "Phần mở đầu", lessons: book.front ?? [] },
+      ...book.chapters.map((chapter) => ({ title: `Chương ${chapter.number}: ${chapter.title}`, lessons: chapter.lessons })),
+      { title: "Phụ lục & Tổng kết", lessons: book.back ?? [] },
+    ]
+      .filter((group) => group.lessons.length > 0)
+      .map((group) => ({
+        title: group.title,
+        lessons: group.lessons.map((l) => ({ id: l.id, title: l.title, locked: locked.has(l.id) })),
+      }));
+    const order = groups.flatMap((group) => group.lessons);
+    const at = order.findIndex((l) => l.id === lessonSlug);
+    const prev = at > 0 ? order[at - 1]! : null;
+    const next = at >= 0 && at < order.length - 1 ? order[at + 1]! : null;
+
+    if (result.status === "locked") {
+      const decision = await viewer.decide(bookSlug);
+      return (
+        <ReaderPaywall
+          bookSlug={bookSlug}
+          bookTitle={book.title}
+          chapterTitle={result.page.chapterTitle}
+          lessonTitle={result.page.title}
+          reason={decision.reason}
+          currentPath={lessonHref(lessonSlug)}
+        />
+      );
+    }
+
+    const store = await cookies();
+    const rawTheme = store.get("fd_reader_theme")?.value;
+    const rawFont = Number.parseInt(store.get("fd_reader_font_size")?.value ?? "18", 10);
+    const isPaid = catalog.access[lessonSlug] === "paid";
+    return (
+      <MdxReaderShell
+        bookSlug={bookSlug}
+        lessonId={lessonSlug}
+        toc={groups}
+        isPaidLesson={isPaid}
+        initialTheme={rawTheme === "sepia" || rawTheme === "dem" ? rawTheme : "giay"}
+        initialFontSizePx={Number.isFinite(rawFont) && rawFont >= 16 && rawFont <= 24 ? rawFont : 18}
+        prev={prev}
+        next={next}
+        watermark={isPaid && viewerUser ? { email: viewerUser.email, shortUserId: viewerUser.id.slice(-6) } : null}
+      >
+        <LessonView
+          lesson={result.lesson}
+          lessonHref={lessonHref}
+          assetUrl={assetUrl(bookSlug)}
+          simulationUrl={simulationUrl(bookSlug)}
+          mediaUrl={mediaUrl(bookSlug)}
+        />
+      </MdxReaderShell>
+    );
+  }
+
   const repo = createRepository();
   const source = createBookContentSource();
 
