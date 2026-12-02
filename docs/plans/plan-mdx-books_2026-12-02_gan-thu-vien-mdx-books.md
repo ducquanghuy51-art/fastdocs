@@ -49,7 +49,7 @@ Mở `http://localhost:3000/books`; dùng thanh "MOCK" ở góc dưới chọn K
 - Cần thư viện `mdx-books` 0.30.0 (xuất `DoneMark`, `DoneCount`).
 - Chưa làm: gộp dấu của khách khi đăng nhập, "Đọc tiếp" ở trang sách, tab "Đang đọc" của thư viện sách, thống kê cho admin.
 
-## M6.3: "Đọc tiếp" ở trang sách (02/12/2026, `Chờ người dùng kiểm`)
+## M6.3: "Đọc tiếp" ở trang sách (02/12/2026, `Đã duyệt`)
 
 - Trang `/books/<sách đã đăng>` có nút "Bắt đầu đọc" (có quyền cả cuốn) / "Đọc thử miễn phí" (chỉ đọc được bài miễn phí) / "Đọc tiếp: <bài>" theo dấu đã học của M6.2. Chỉ tính bài chính (trong chương) người xem đọc được, nên không bao giờ dẫn tới bài khóa. Sách cũ giữ nút cũ.
 - File: `src/components/store/MdxStartReading.tsx`, `getReadableChapterLessons` ở `src/lib/mdx-books/published.ts`, trang `src/app/(store)/books/[slug]/page.tsx`. Cần thư viện 0.31.0 (xuất `StartReading`). Test: `tests/mdx-books-gate.test.ts`.
