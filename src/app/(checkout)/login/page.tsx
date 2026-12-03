@@ -1,5 +1,5 @@
 import { AuthForm } from "@/components/auth/AuthForm";
-import { isMockBackend } from "@/lib/auth/config";
+import { isMockBackend, isMockLoginEnabled } from "@/lib/auth/config";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,8 @@ export default async function LoginPage({
   return (
     <AuthForm
       mode="login"
-      isMockMode={isMockBackend()}
+      isMockMode={isMockLoginEnabled()}
+      unavailable={isMockBackend() && !isMockLoginEnabled()}
       nextPath={params.next ?? "/"}
       reason={params.reason}
     />

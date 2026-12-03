@@ -9,6 +9,8 @@ import { createSupabaseBrowserClient } from "@/lib/auth/supabase-browser";
 interface AuthFormProps {
   mode: "login" | "register";
   isMockMode: boolean;
+  /** Bản build chưa có đăng nhập thật: chỉ hiện thông báo. */
+  unavailable?: boolean;
   nextPath: string;
   reason?: string;
 }
@@ -17,7 +19,7 @@ interface AuthFormProps {
  * Editorial Spark authentication form supporting Email+Password, Google OAuth, and Magic Link/OTP
  * Biểu mẫu đăng nhập/đăng ký 3 phương thức chuẩn Editorial Spark
  */
-export function AuthForm({ mode, isMockMode, nextPath, reason }: AuthFormProps) {
+export function AuthForm({ mode, isMockMode, unavailable, nextPath, reason }: AuthFormProps) {
   const router = useRouter();
   const [authMethod, setAuthMethod] = useState<"password" | "magic">("password");
   const [email, setEmail] = useState("");
@@ -179,6 +181,23 @@ export function AuthForm({ mode, isMockMode, nextPath, reason }: AuthFormProps) 
     } finally {
       setLoading(false);
     }
+  }
+
+  if (unavailable) {
+    return (
+      <div
+        role="status"
+        className="w-full max-w-md rounded-md border p-6 sm:p-8"
+        style={{ backgroundColor: "var(--store-surface)", borderColor: "var(--store-border)" }}
+      >
+        <h1 className="font-serif-display text-3xl font-bold tracking-tight">
+          {isRegister ? "Tạo tài khoản mới" : "Đăng nhập vào Tủ sách"}
+        </h1>
+        <p className="mt-3 text-sm" style={{ color: "var(--store-muted)" }}>
+          Đăng nhập chưa được cấu hình trên máy chủ này. Bạn vẫn đọc được các bài miễn phí.
+        </p>
+      </div>
+    );
   }
 
   return (

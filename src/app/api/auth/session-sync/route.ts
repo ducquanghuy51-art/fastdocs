@@ -4,8 +4,10 @@ import { z } from "zod";
 import { AppApiError, handleApiError, jsonOk } from "@/lib/api/response";
 import {
   DEVICE_COOKIE_NAME,
+  MOCK_LOGIN_DISABLED_MESSAGE,
   MOCK_USER_COOKIE_NAME,
   isMockBackend,
+  isMockLoginEnabled,
 } from "@/lib/auth/config";
 import {
   buildDeviceCookieOptions,
@@ -33,6 +35,10 @@ export async function POST(request: NextRequest) {
     const rawBody = await request.text();
     const parsedJson = rawBody ? JSON.parse(rawBody) : undefined;
     const body = sessionSyncSchema.parse(parsedJson);
+
+    if (isMockBackend() && !isMockLoginEnabled()) {
+      throw new AppApiError(404, "NOT_FOUND", MOCK_LOGIN_DISABLED_MESSAGE);
+    }
 
     const repo = createRepository();
     let user = null;

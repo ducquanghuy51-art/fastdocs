@@ -4,7 +4,7 @@ import { AppApiError, handleApiError, jsonOk } from "@/lib/api/response";
 import {
   DEVICE_COOKIE_NAME,
   MOCK_USER_COOKIE_NAME,
-  isMockBackend,
+  isMockLoginEnabled,
 } from "@/lib/auth/config";
 import {
   buildDeviceCookieOptions,
@@ -30,7 +30,7 @@ const ROLE_TO_MOCK_USER_ID: Record<"user" | "admin", string> = {
  */
 export async function POST(request: NextRequest) {
   try {
-    if (!isMockBackend()) {
+    if (!isMockLoginEnabled()) {
       throw new AppApiError(404, "NOT_FOUND", "Không tìm thấy tài nguyên yêu cầu.");
     }
 

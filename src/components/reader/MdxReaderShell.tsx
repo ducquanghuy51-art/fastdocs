@@ -70,6 +70,7 @@ export function MdxReaderShell({
   const [fontSizePx, setFontSizePx] = useState(initialFontSizePx);
   const [tocOpen, setTocOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [displayOpen, setDisplayOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SecureSearchResultItem[]>([]);
   const [searching, setSearching] = useState(false);
@@ -90,6 +91,7 @@ export function MdxReaderShell({
       if (e.key === "Escape") {
         setTocOpen(false);
         setSearchOpen(false);
+        setDisplayOpen(false);
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -130,6 +132,29 @@ export function MdxReaderShell({
   const line = { borderColor: "var(--book-line)" };
   const markableIds = toc.filter((g) => g.markable).flatMap((g) => g.lessons.map((l) => l.id));
 
+  // Cỡ chữ và nền: máy rộng nằm trên thanh, điện thoại gom vào bảng mở bằng nút "Aa" (F2, xem tổng thể M6).
+  const displayControls = (
+    <>
+      <button type="button" onClick={() => changeFontSize(-2)} aria-label="Giảm cỡ chữ" className="min-h-[36px] min-w-[36px] rounded border text-xs font-semibold" style={line}>
+        A-
+      </button>
+      <button type="button" onClick={() => changeFontSize(2)} aria-label="Tăng cỡ chữ" className="min-h-[36px] min-w-[36px] rounded border text-xs font-semibold" style={line}>
+        A+
+      </button>
+      {(["giay", "sepia", "dem"] as const).map((t) => (
+        <button
+          key={t}
+          type="button"
+          onClick={() => changeTheme(t)}
+          className="min-h-[36px] rounded border px-2 text-[11px] font-semibold"
+          style={theme === t ? { backgroundColor: "var(--book-accent)", borderColor: "var(--book-accent)", color: "#FFF9F2" } : line}
+        >
+          {t === "giay" ? "Giấy" : t === "sepia" ? "Sepia" : "Đêm"}
+        </button>
+      ))}
+    </>
+  );
+
   return (
     <ProgressProvider store={progress === "server" ? serverProgressStore : browserProgressStore}>
     <div className={isPaidLesson ? "select-none" : ""} onCopy={guardPaidAction} onCut={guardPaidAction} onContextMenu={guardPaidAction}>
@@ -138,36 +163,38 @@ export function MdxReaderShell({
       <header className="sticky top-0 z-30 h-[52px] border-b" style={{ backgroundColor: "var(--book-bg)", ...line }}>
         <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-2 px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
-            <Link href={`/books/${bookSlug}`} className="inline-flex min-h-[40px] items-center rounded px-2 text-xs font-medium hover:underline" style={{ color: "var(--book-muted)" }}>
+            <Link href={`/books/${bookSlug}`} className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded px-2 text-xs font-medium hover:underline" style={{ color: "var(--book-muted)" }}>
               ← Sách
             </Link>
-            <button type="button" onClick={() => setTocOpen(true)} className="inline-flex min-h-[40px] items-center rounded border px-2.5 text-xs font-semibold" style={line}>
+            <button type="button" onClick={() => setTocOpen(true)} className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded border px-2.5 text-xs font-semibold" style={line}>
               Mục lục
             </button>
-            <button type="button" onClick={() => setSearchOpen((v) => !v)} className="inline-flex min-h-[40px] items-center rounded border px-2.5 text-xs font-medium" style={line}>
+            <button type="button" onClick={() => setSearchOpen((v) => !v)} className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded border px-2.5 text-xs font-medium" style={line}>
               Tìm
             </button>
           </div>
-          <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => changeFontSize(-2)} aria-label="Giảm cỡ chữ" className="min-h-[36px] min-w-[36px] rounded border text-xs font-semibold" style={line}>
-              A-
-            </button>
-            <button type="button" onClick={() => changeFontSize(2)} aria-label="Tăng cỡ chữ" className="min-h-[36px] min-w-[36px] rounded border text-xs font-semibold" style={line}>
-              A+
-            </button>
-            {(["giay", "sepia", "dem"] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => changeTheme(t)}
-                className="min-h-[36px] rounded border px-2 text-[11px] font-semibold"
-                style={theme === t ? { backgroundColor: "var(--book-accent)", borderColor: "var(--book-accent)", color: "#FFF9F2" } : line}
-              >
-                {t === "giay" ? "Giấy" : t === "sepia" ? "Sepia" : "Đêm"}
-              </button>
-            ))}
-          </div>
+          <div className="hidden items-center gap-1.5 sm:flex">{displayControls}</div>
+          <button
+            type="button"
+            onClick={() => setDisplayOpen((v) => !v)}
+            aria-label="Cỡ chữ và màu nền"
+            aria-expanded={displayOpen}
+            className="inline-flex min-h-[40px] min-w-[44px] items-center justify-center rounded border text-sm font-semibold sm:hidden"
+            style={line}
+          >
+            Aa
+          </button>
         </div>
+        {displayOpen && (
+          <div
+            role="group"
+            aria-label="Cỡ chữ và màu nền"
+            className="absolute right-2 top-full mt-1 flex items-center gap-1.5 rounded border p-2 sm:hidden"
+            style={{ backgroundColor: "var(--book-bg)", ...line }}
+          >
+            {displayControls}
+          </div>
+        )}
       </header>
 
       {searchOpen && (

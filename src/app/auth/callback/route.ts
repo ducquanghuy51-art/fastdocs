@@ -4,6 +4,7 @@ import {
   DEVICE_COOKIE_NAME,
   MOCK_USER_COOKIE_NAME,
   isMockBackend,
+  isMockLoginEnabled,
 } from "@/lib/auth/config";
 import {
   buildDeviceCookieOptions,
@@ -32,6 +33,9 @@ export async function GET(request: NextRequest) {
   const userAgent = request.headers.get("user-agent");
 
   if (isMockBackend()) {
+    if (!isMockLoginEnabled()) {
+      return NextResponse.redirect(new URL("/login", url.origin));
+    }
     const mockUserId = url.searchParams.get("mockUserId")?.trim();
     const email = url.searchParams.get("email")?.trim().toLowerCase();
 

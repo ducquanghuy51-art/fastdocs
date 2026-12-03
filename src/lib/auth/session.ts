@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { createRepository } from "@/lib/repositories/local-json-repository";
 import type { AppRepository, ProfileRecord } from "@/lib/repositories/types";
-import { MOCK_USER_COOKIE_NAME, isMockBackend } from "./config";
+import { MOCK_USER_COOKIE_NAME, isMockBackend, isMockLoginEnabled } from "./config";
 import { createSupabaseServerClient } from "./supabase";
 
 /**
@@ -12,6 +12,8 @@ export async function getCurrentUser(
   repo: AppRepository = createRepository()
 ): Promise<ProfileRecord | null> {
   if (isMockBackend()) {
+    // Bản build không tin cookie giả: ai cũng tự đặt được.
+    if (!isMockLoginEnabled()) return null;
     const cookieStore = await cookies();
     const mockUserId = cookieStore.get(MOCK_USER_COOKIE_NAME)?.value?.trim();
     if (!mockUserId || mockUserId === "guest") {

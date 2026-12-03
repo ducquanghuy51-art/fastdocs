@@ -61,3 +61,9 @@ Mở `http://localhost:3000/books`; dùng thanh "MOCK" ở góc dưới chọn K
 - Chỉ xóa khỏi trình duyệt những dấu máy chủ đã nhận. Gộp lỗi thì giữ nguyên, lần sau thử lại. Trên máy dùng chung, ai đăng nhập đầu tiên nhận các dấu khách còn lại (đã chấp nhận khi chọn gộp tự động).
 - File: `src/lib/mdx-books/progress-merge.ts`, `progress-store.ts`, `filterProgressTargets` ở `published.ts`, `src/app/api/mdx/progress/merge/route.ts`. Test: `tests/progress-merge.test.ts`, `tests/mdx-books-gate.test.ts`.
 - Chưa làm: gộp mọi cuốn ngay lúc đăng nhập, tiến độ theo phần trăm cuộn của sách cũ. Chưa kiểm với Supabase thật.
+
+## Sửa sau xem tổng thể M6: F1, F2 (03/12/2026, `Đã duyệt`)
+
+- **F1:** đăng nhập giả (đổi vai, `/auth/callback?mockUserId=`, đăng nhập bằng email, cookie `fd_mock_user_id`) chỉ còn khi `DATA_BACKEND=mock` **và** không phải bản build; một chỗ quyết `isMockLoginEnabled()` ở `src/lib/auth/config.ts`. Bản build chế độ mock: mọi người là khách, `/login` báo chưa cấu hình. Muốn thử các vai thì dùng `npm run dev`. Test: `tests/mock-login.test.ts`.
+- **F2:** `MdxReaderShell`, màn hình dưới 640 px gom cỡ chữ và nền vào nút "Aa".
+- Còn lại: `ReaderShell.tsx` (sách cũ) có cùng lỗi nút đè trên điện thoại, chưa sửa. Chạy `npm run dev` vẫn cho máy khác trong mạng nội bộ đổi vai; chỉ chạy trên mạng tin cậy.

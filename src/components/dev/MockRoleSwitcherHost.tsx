@@ -1,4 +1,4 @@
-import { isMockBackend } from "@/lib/auth/config";
+import { isMockLoginEnabled } from "@/lib/auth/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { MockRoleSwitcher } from "./MockRoleSwitcher";
 
@@ -7,7 +7,7 @@ import { MockRoleSwitcher } from "./MockRoleSwitcher";
  * Thành phần bọc phía Server, chỉ hiển thị MockRoleSwitcher khi DATA_BACKEND=mock
  */
 export async function MockRoleSwitcherHost() {
-  if (!isMockBackend()) {
+  if (!isMockLoginEnabled()) {
     return null;
   }
 

@@ -13,6 +13,18 @@ export function isMockBackend(): boolean {
   return (process.env.DATA_BACKEND ?? "mock") === "mock";
 }
 
+/** Thông báo khi bản chạy thật chưa có đăng nhập thật. */
+export const MOCK_LOGIN_DISABLED_MESSAGE = "Đăng nhập chưa được cấu hình trên máy chủ này.";
+
+/**
+ * MỘT chỗ quyết được dùng đăng nhập giả hay không: chỉ ở chế độ mock VÀ không phải bản build.
+ * Đăng nhập giả không có mật khẩu, nên ở bản build (kể cả khi quên khai `DATA_BACKEND`) phải tắt hẳn:
+ * mọi người đều là khách.
+ */
+export function isMockLoginEnabled(): boolean {
+  return isMockBackend() && process.env.NODE_ENV !== "production";
+}
+
 function parsePositiveInt(raw: string | undefined, fallback: number): number {
   if (!raw) return fallback;
   const parsed = Number.parseInt(raw, 10);
