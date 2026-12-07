@@ -43,6 +43,9 @@ function classicSize(px: number): "small" | "medium" | "large" | "x-large" {
   return "x-large";
 }
 
+/** Cách đọc của mdx-books: lựa chọn lưu theo máy ở khóa này, thư viện đọc lại khi có sự kiện "storage". */
+const VIEW_KEY = "mdx-books.view";
+
 function isInteractiveInput(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return ["INPUT", "TEXTAREA", "BUTTON", "SELECT", "A"].includes(target.tagName.toUpperCase()) || target.isContentEditable;
@@ -71,6 +74,7 @@ export function MdxReaderShell({
   const [tocOpen, setTocOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
+  const [paged, setPaged] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SecureSearchResultItem[]>([]);
   const [searching, setSearching] = useState(false);
@@ -85,6 +89,15 @@ export function MdxReaderShell({
       else root.removeAttribute("data-reader-size");
     };
   }, [fontSizePx]);
+
+  // Cách đọc "Lật trang": đọc lựa chọn đã lưu của máy này khi mở trang.
+  useEffect(() => {
+    try {
+      setPaged(window.localStorage.getItem(VIEW_KEY) === "paged");
+    } catch {
+      // Trình duyệt chặn lưu trữ: giữ chế độ cuộn.
+    }
+  }, []);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -108,6 +121,18 @@ export function MdxReaderShell({
     const value = Math.max(16, Math.min(24, fontSizePx + delta));
     setFontSizePx(value);
     document.cookie = `fd_reader_font_size=${value}; path=/; max-age=31536000; samesite=lax`;
+  }
+
+  function changeView(value: "scroll" | "paged") {
+    setPaged(value === "paged");
+    try {
+      window.localStorage.setItem(VIEW_KEY, value);
+    } catch {
+      // Không lưu được thì lựa chọn chỉ giữ tới khi tải lại trang.
+    }
+    // Báo cho thư viện đọc lại lựa chọn; thư viện áp lại thuộc tính cỡ chữ nên đặt lại cỡ chữ của FastDocs.
+    window.dispatchEvent(new StorageEvent("storage", { key: VIEW_KEY }));
+    document.documentElement.setAttribute("data-reader-size", classicSize(fontSizePx));
   }
 
   async function submitSearch(e: React.FormEvent) {
@@ -152,6 +177,15 @@ export function MdxReaderShell({
           {t === "giay" ? "Giấy" : t === "sepia" ? "Sepia" : "Đêm"}
         </button>
       ))}
+      <button
+        type="button"
+        onClick={() => changeView(paged ? "scroll" : "paged")}
+        aria-pressed={paged}
+        className="min-h-[36px] whitespace-nowrap rounded border px-2 text-[11px] font-semibold"
+        style={paged ? { backgroundColor: "var(--book-accent)", borderColor: "var(--book-accent)", color: "#FFF9F2" } : line}
+      >
+        Lật trang
+      </button>
     </>
   );
 
