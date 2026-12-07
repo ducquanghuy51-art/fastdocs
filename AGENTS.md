@@ -138,3 +138,9 @@ d:\1. App bán sách\
 ## 10. Đồng bộ Công cụ AI
 
 `AGENTS.md` là nguồn quy chuẩn duy nhất; `CLAUDE.md` và `GEMINI.md` đóng vai trò trỏ trực tiếp về tài liệu này để đảm bảo mọi công cụ AI đều tuân thủ đồng nhất.
+
+---
+
+## 11. Làm việc cùng các dự án khác trong Web Docs
+
+Cả bốn dự án trong Web Docs (`mdx-book`, `fastdocs`, `js-compute-packages`, `js-interface-packages`) đều được sửa. Khi chuyển từ dự án này sang dự án khác, hỏi chủ dự án có cần chỉnh phần tích hợp ở dự án kia không (nêu cụ thể: sửa gì, ở file nào, vì sao); không tự sửa dự án kia khi chưa được đồng ý, và khi sửa thì theo `AGENTS.md` của dự án đó.
